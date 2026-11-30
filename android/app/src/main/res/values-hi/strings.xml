@@ -368,12 +368,12 @@
     <string name="chatgpt_title">ChatGPT</string>
     <string name="chatgpt_use_plan">अपना ChatGPT प्लान इस्तेमाल करें</string>
     <string name="chatgpt_use_plan_note">जो प्लान आपके पास पहले से है, उसी से रिकॉर्डिंग का सारांश बनाएं। Recly इसके लिए कोई शुल्क नहीं लेता।</string>
-    <string name="chatgpt_continue">ChatGPT के साथ जारी रखें</string>
+    <string name="chatgpt_continue">ChatGPT से साइन इन करें</string>
     <string name="chatgpt_using_plan">आपका ChatGPT प्लान इस्तेमाल हो रहा है</string>
     <string name="chatgpt_sign_out">साइन आउट करें</string>
     <string name="chatgpt_model">मॉडल</string>
     <string name="chatgpt_manage_usage">उपयोग प्रबंधित करें</string>
-    <string name="chatgpt_expired">OpenAI ने यह साइन-इन समाप्त कर दिया। फिर से साइन इन करने के लिए ChatGPT के साथ जारी रखें चुनें।</string>
+    <string name="chatgpt_expired">OpenAI ने यह साइन-इन समाप्त कर दिया। ChatGPT से फिर से साइन इन करें।</string>
     <string name="chatgpt_finish_in_browser">अपने ब्राउज़र में साइन इन पूरा करें</string>
     <string name="chatgpt_sign_in_failed">ChatGPT में साइन इन नहीं हो सका</string>
     <string name="chatgpt_revoke_unconfirmed">इस डिवाइस पर साइन आउट हो गया, लेकिन OpenAI ने इसकी पुष्टि नहीं की। आप ChatGPT सेटिंग में Recly को हटा सकते हैं।</string>

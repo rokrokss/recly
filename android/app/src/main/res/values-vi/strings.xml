@@ -368,12 +368,12 @@
     <string name="chatgpt_title">ChatGPT</string>
     <string name="chatgpt_use_plan">Dùng gói ChatGPT của bạn</string>
     <string name="chatgpt_use_plan_note">Tóm tắt bản ghi âm bằng gói bạn đang có. Recly không thu phí cho việc này.</string>
-    <string name="chatgpt_continue">Tiếp tục với ChatGPT</string>
+    <string name="chatgpt_continue">Đăng nhập bằng ChatGPT</string>
     <string name="chatgpt_using_plan">Đang dùng gói ChatGPT của bạn</string>
     <string name="chatgpt_sign_out">Đăng xuất</string>
     <string name="chatgpt_model">Mô hình</string>
     <string name="chatgpt_manage_usage">Quản lý mức sử dụng</string>
-    <string name="chatgpt_expired">OpenAI đã kết thúc lần đăng nhập này. Để đăng nhập lại, hãy chọn Tiếp tục với ChatGPT.</string>
+    <string name="chatgpt_expired">OpenAI đã kết thúc lần đăng nhập này. Hãy đăng nhập lại bằng ChatGPT.</string>
     <string name="chatgpt_finish_in_browser">Hoàn tất đăng nhập trong trình duyệt</string>
     <string name="chatgpt_sign_in_failed">Không thể đăng nhập ChatGPT</string>
     <string name="chatgpt_revoke_unconfirmed">Đã đăng xuất trên thiết bị này nhưng OpenAI chưa xác nhận. Bạn có thể gỡ Recly trong phần cài đặt ChatGPT.</string>

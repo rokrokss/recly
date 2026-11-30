@@ -2324,8 +2324,9 @@ it off, for a user signed in with ChatGPT (§15 §10) who agreed once; and on re
 stays as they left it. For anyone not signed in nothing in this section happens. The requests are §8 "AI requests".
 
 - **Consent.** OpenAI's Sign in with ChatGPT terms ask for express consent before background use of the plan. The sign-in shows it,
-  and the shell calls `notes.consent()` when the user signs in under it; a user who was signed in before this existed is asked once,
-  at their first recording start — `Continue` (`consent()`) or `Sign out` — for as long as `notes.needsConsent()` (and
+  and the shell calls `notes.consent()` when the user signs in under it; a user who did not agree there — `Not now`, which answers
+  nothing (2026-11-30), or signed in before this existed — is asked at each recording start from the app's own screen — `Continue`
+  (`consent()`) or `Not now` again — for as long as `notes.needsConsent()` (and
   `observeNeedsConsent()`) say so: signed in, or with a sign-in OpenAI ended, and not agreed. The answer is this device's, in `kv`
   (`notes/consent`), until the user signs out of ChatGPT: `chatGpt.signOut` clears it, so the next sign-in asks again. On iPhone the
   same action also allows the plan as a destination (`TransferTargets.chatGptSummary()`, §15 "iPhone providers"); without it nothing
@@ -3173,7 +3174,8 @@ cleanup (which deletes only the parts), so the waveform is drawn even before the
    on the bottom edge — the screen's full width, only the top corners rounded, as the full-height sheets (the detail, Ask)
    do — over a dim, rising in the standard 200ms (at once with reduce motion). A question is closed by its answers only: no
    swipe, no tap on the dim. `Share`, a list with no answers, also closes with a tap on the dim (2026-10-29, user decision:
-   iOS 26 floats a shorter system sheet as a card inset from both sides and the bottom).
+   iOS 26 floats a shorter system sheet as a card inset from both sides and the bottom), and so do the consent to organizing,
+   whose `Not now` that tap is, and the one-time welcome after it on the same sheet (2026-11-30, §9 "Notes view").
 6. **macOS menu bar**: a popover (glass allowed) with the record node and the timer (screen principle 1) + the recent ledger (infinite scroll, 20 rows at a time) + actions. The Windows tray has the same structure (a Compose
    popup window). While recording, a live waveform of the track being recorded (peaks of 0.1-second windows, recording color) runs beside the timer, right of it to the
    popover's edge; while idle the same strip is the empty track, a flat dot in `grid` per slot, and a recording fills it from the right (2026-11-04) — the iPhone
@@ -3227,14 +3229,14 @@ document and the code keep "notes" and "memo".
 unprompted (trend 1): there is no banner, and no button outside the More menu and Settings.
 
 - **Settings → ChatGPT**, after Recording processing, laid out like the Drive rows. Signed out: `Use
-  your ChatGPT plan` / `Summarize recordings with the plan you already have. Recly charges nothing for it.` with `Continue with ChatGPT`
-  (OpenAI's wording for the action, checked 2026-10-09). While the browser is open the button shows its processing state and a line
+  your ChatGPT plan` / `Summarize recordings with the plan you already have. Recly charges nothing for it.` with `Sign in with ChatGPT`
+  (one of OpenAI's two recommended labels, checked 2026-11-30 — `Continue with ChatGPT` until 2026-11-30, when every sign-in became a new one, §15 §10). While the browser is open the button shows its processing state and a line
   `Finish signing in in your browser` has a quiet `Cancel`; when the system could not open a browser it says `Could not sign in to ChatGPT`
   with the detail `no browser opened` (2026-10-15, every shell). Signed in: the account's email / `Using your ChatGPT plan` with a quiet
   `Sign out` (no confirmation — signing in again restores it; when OpenAI did not confirm the revocation, a muted footnote under the
   account row says so, on every shell — 2026-10-11) and, under that line, the text link `Manage usage` (ChatGPT's usage
-  settings, principle 4), then a `Model` picker of the plan's models (hidden when the list could not be read). Ended by OpenAI: the email / `OpenAI ended this sign-in. Continue with ChatGPT
-  to sign in again.` in the warning tone, with `Continue with ChatGPT`. The footnote ends the section: what goes — the transcript text
+  settings, principle 4), then a `Model` picker of the plan's models (hidden when the list could not be read). Ended by OpenAI: the email / `OpenAI ended this sign-in. Sign in with ChatGPT
+  again.` in the warning tone, with `Sign in with ChatGPT`. The footnote ends the section: what goes — the transcript text
   and the notes settings, never the audio — for notes and questions, and that they count toward the plan. The
   first sign-in on a device shows once `You’re using your ChatGPT plan` / `Summaries in Recly use your ChatGPT plan. You can manage usage in
   ChatGPT settings.` with `Manage usage` and `Got it`. The section holds the provider alone — its sign-in and its model — so that another
@@ -3384,9 +3386,11 @@ says provisional or edited: the notes simply change when a pass lands.
 - **Lists.** A job with only its notes left (`StepReport.notesOnly`) reads `Done`: no reason line, no retry or countdown, and it does not disable the detail's transcript edits or fills. A notes step's error is never shown on a row.
 - **Consent.** A Blueprint dialog `Recly summarizes while you record` / `While you're signed in to ChatGPT, Recly sends each recording's
   transcript text and your notes for it to your ChatGPT plan as you record and after you stop, lists its decisions, to-dos and questions, and fills in a missing
-  title and the speakers' names. Audio is never sent. This counts toward your plan.` (the title and names since 2026-10-29, the memo since 2026-10-30), `Sign out`
-  (quiet) · `Continue`
-  (primary, default). It closes only through its two buttons — back, Esc or a tap outside is no answer, and it asks again at the next start.
+  title and the speakers' names. Audio is never sent. This counts toward your plan.` (the title and names since 2026-10-29, the memo since 2026-10-30), `Not now`
+  (quiet; Esc on the Mac) · `Continue`
+  (primary, default). `Not now` answers nothing, and so does closing it — back on Android, a tap outside it on the phones, closing the
+  window on Windows: still signed in, nothing organized, and it asks again at the next start (2026-11-30, the user's call: `Sign out` had
+  been the only way out of it; it stays in the account row).
   Shown after a successful ChatGPT sign-in when `needsConsent()` (before the one-time welcome), and at a start from the app's own UI — the
   record node, the Mac popover and Transcripts window, a meeting offer — when `needsConsent()`, before the iPhone's destinations check (§15
   "iPhone providers"), the consent reminder and the permission prompts; either answer goes on with the start. Widgets, tiles, launcher shortcuts, Siri and Shortcuts, Controls and the watches
@@ -4920,7 +4924,7 @@ The canonical rules are in §3 Retention · deletion. Summary:
 | Delete the recordings in the local folder | "Delete" in the list → `Also delete from the local folder` (the default keeps it), or delete them in the folder yourself | Deleting the app leaves the folder and its files where they are |
 | Delete everything | Delete each key in the secrets list + disconnect + delete the app + delete the `recly/` folder in Drive | **Deleting the app erases everything only on Android/Wear.** On macOS `~/Library/Application Support/app.recly.mac/` and keychain items remain, on Windows `%LOCALAPPDATA%\Recly\` and Credential Manager items remain, and on iOS · watchOS keychain items may remain (Apple does not guarantee their deletion). Per-platform cleanup is in `docs/policy/privacy-policy.md` §7 |
 | Copies held by a provider | Recly cannot delete them on the user's behalf | The user does it directly, following that provider's console · policy |
-| End the ChatGPT sign-in | Settings → ChatGPT → `Sign out` (revokes it at OpenAI), or remove Recly in ChatGPT's settings | The tokens are deleted from the device; the host ID and the registration (OpenAI's client id, the account's email) stay so a later sign-in reuses them. Notes stay with their recordings |
+| End the ChatGPT sign-in | Settings → ChatGPT → `Sign out` (revokes it at OpenAI), or remove Recly in ChatGPT's settings | The tokens are deleted from the device; the host ID and the registration (OpenAI's client id, the account's email) stay; a later sign-in registers afresh on the same host ID (§15 §10). Notes stay with their recordings |
 
 **What deleting a recording deletes.** `RecordingRepository.delete` deletes `step_run` → `job` → `part` →
 `recording` in one transaction and deletes the directory within the same lock section. So the recording's full processing plan
@@ -4978,14 +4982,14 @@ The Android phone, iPhone, Mac and Windows apps can sign in to the user's ChatGP
 question about one recording, or a change to its transcript and summary asked in the user's words (§8 "Ask", 2026-11-04), for its
 title and speaker names (§8 "Titles and speaker names"), and to organize recordings' notes — every recording's once the user agreed,
 and one recording's again when the user asks (§8 "Organizing", 2026-10-27, 2026-10-28). OpenAI's open-source flow (<https://developers.openai.com/siwc/token-sharing-open-source/sign-in>, checked 2026-10-09):
-the device registers as a public client the first time (`client_id=dynamic_agent_client`, no secret, no API key, and
+the device registers as a public client at every sign-in (`client_id=dynamic_agent_client`, no secret, no API key, and
 `agent_name_hint` `Recly Android`, `Recly iPhone`, `Recly macOS` or `Recly Windows`, so ChatGPT's connected apps tell the devices apart;
-recly-events never signs in to ChatGPT, so it has no entry there) and reuses the client id OpenAI issued afterwards, with the device's own `ext_agent_host_id` (`urn:uuid:` made once per install).
+recly-events never signs in to ChatGPT, so it has no entry there), with the device's own `ext_agent_host_id` (`urn:uuid:` made once per install), and keeps the client id OpenAI issued for that sign-in's refreshes and sign-out — a new registration each time since 2026-11-30 ("Every sign-in a new registration" below).
 The watches have no part in it. Nothing passes through a Recly server; none exists.
 
 | Path | To | What is sent | What comes back |
 |---|---|---|---|
-| Sign-in | `https://auth.openai.com/api/accounts/authorize` in the user's browser (the system browser on desktop; on Android a partial Custom Tab, a sheet over Recly, because Android freezes an app that is not visible about a minute after it leaves the screen and a frozen app's loopback cannot answer; `ASWebAuthenticationSession` on iPhone) | the client id, PKCE challenge, `state`, `nonce`, the scopes `openid profile email offline_access resource.invoke chatgpt.tokens.use.direct`, `resource=https://api.openai.com/v1`, the host ID, and the saved email as `login_hint` on a later sign-in | a redirect to `http://127.0.0.1:<port>/auth/callback` — a listener the app opens on the loopback interface for that one sign-in (OpenAI accepts only this form) — with the code and, the first time, the issued client id |
+| Sign-in | `https://auth.openai.com/api/accounts/authorize` in the user's browser (the system browser on desktop; on Android a partial Custom Tab, a sheet over Recly, because Android freezes an app that is not visible about a minute after it leaves the screen and a frozen app's loopback cannot answer; `ASWebAuthenticationSession` on iPhone) | the client id, PKCE challenge, `state`, `nonce`, the scopes `openid profile email offline_access resource.invoke chatgpt.tokens.use.direct`, `resource=https://api.openai.com/v1`, the host ID and `agent_name_hint` — no `login_hint` | a redirect to `http://127.0.0.1:<port>/auth/callback` — a listener the app opens on the loopback interface for that one sign-in (OpenAI accepts only this form) — with the code and the issued client id |
 | Tokens | `https://auth.openai.com/api/accounts/oauth/token` | the code and verifier, or the refresh token; the client id; `resource` | access token (1 hour), rotating refresh token (30 days), ID token (`sub`, `email`), `earliest_refresh_at` |
 | Sign-out | the `revocation_endpoint` from `https://auth.openai.com/.well-known/openid-configuration` | the refresh token and client id | 200 |
 | Models | `GET https://api.openai.com/v1/models` | the access token | the plan's models (`slug`, `display_name`); Recly offers those marked `list`, less `HIDDEN_MODELS` (§8) |
@@ -4995,16 +4999,24 @@ The watches have no part in it. Nothing passes through a Recly server; none exis
 
 - Only when the user asks: signing in, and choosing `Summarize` or `Summarize again`, a request sent in Ask (§9 "Ask"), `Fill in title` or
   `Fill in speaker names` on one recording. There are two background uses, both for a user who agreed — under the sign-in, or
-  asked once at the first recording of a user signed in before; that consent is the user's express consent, which OpenAI's terms require.
+  asked at a recording start while it has no answer; that consent is the user's express consent, which OpenAI's terms require.
   One is organizing (2026-10-27, §8 "Organizing"): every recording this device makes, part by part while it is recorded and from its
   transcript after Stop (a watch's recording part by part as its parts arrive while the watch records, and after its transfer). The other
   is a recording's missing title and its speakers' names (2026-10-29, §8 "Titles and speaker names"): whenever this device publishes a
   transcript. The consent is kept until the user signs out of ChatGPT; there is no other switch.
 - The tokens stay in the device's secure storage (§5, namespace `chatgpt`); the ID token's claims are checked (issuer, audience = the
-  client id, expiry, `nonce`, the same `sub` on a later sign-in) without its signature, which OpenID Connect allows for a token received
+  client id, expiry, `nonce` at sign-in, the same `sub` on a refresh) without its signature, which OpenID Connect allows for a token received
   directly from the token endpoint over TLS. Requests that carry a code or token are never logged.
 - Requests count toward the user's ChatGPT plan; OpenAI's terms and the user's ChatGPT data controls govern what OpenAI does with them
   (iPhone: "iPhone providers" above). The app offers `Manage usage` (<https://chatgpt.com/settings/usage>).
+- Every sign-in a new registration (2026-11-30): OpenAI asks a returning account to reuse its issued client id, with its email as
+  `login_hint` ("Accounts and sessions", checked 2026-11-30), and a client id is bound to the account and workspace it was issued for.
+  Observed on the iPhone simulator on 2026-11-30: that reuse went straight to the saved account's consent screen, with no way to pick
+  another, and a user who needed another account could not reach one. So `Sign in with ChatGPT` registers afresh every time — no
+  `login_hint`, the app's `agent_name_hint` — and OpenAI's page offers the browser's signed-in accounts and any other. Nothing is saved
+  until the grant has the plan; then the new registration takes the saved one's place, a different `sub` withdrawing the consent to
+  organizing first (§8 "Organizing") and the same `sub` keeping it, and the one-time welcome stays the device's first sign-in. Whether
+  ChatGPT's connected apps gain an entry for each sign-in from the same host ID is not documented, and not yet checked.
 - Removing it: Settings → ChatGPT → `Sign out`, or remove Recly in ChatGPT's settings; the notes stay with their recordings (§7), in
   Drive or iCloud too. Signing out also withdraws the consent to organizing.
 

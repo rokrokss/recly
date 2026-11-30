@@ -368,12 +368,12 @@
     <string name="chatgpt_title">ChatGPT</string>
     <string name="chatgpt_use_plan">Tumia mpango wako wa ChatGPT</string>
     <string name="chatgpt_use_plan_note">Fupisha rekodi kwa mpango ulio nao tayari. Recly haitozi chochote kwa hili.</string>
-    <string name="chatgpt_continue">Endelea na ChatGPT</string>
+    <string name="chatgpt_continue">Ingia kwa ChatGPT</string>
     <string name="chatgpt_using_plan">Inatumia mpango wako wa ChatGPT</string>
     <string name="chatgpt_sign_out">Ondoka kwenye akaunti</string>
     <string name="chatgpt_model">Modeli</string>
     <string name="chatgpt_manage_usage">Dhibiti matumizi</string>
-    <string name="chatgpt_expired">OpenAI imemaliza kuingia huku. Ili kuingia tena, chagua Endelea na ChatGPT.</string>
+    <string name="chatgpt_expired">OpenAI imemaliza kuingia huku. Ingia tena kwa ChatGPT.</string>
     <string name="chatgpt_finish_in_browser">Maliza kuingia kwenye kivinjari chako</string>
     <string name="chatgpt_sign_in_failed">Imeshindwa kuingia kwenye ChatGPT</string>
     <string name="chatgpt_revoke_unconfirmed">Umetoka kwenye kifaa hiki, lakini OpenAI haijathibitisha. Unaweza kuondoa Recly kwenye mipangilio ya ChatGPT.</string>

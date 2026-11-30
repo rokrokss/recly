@@ -368,12 +368,12 @@
     <string name="chatgpt_title">ChatGPT</string>
     <string name="chatgpt_use_plan">Utiliser votre forfait ChatGPT</string>
     <string name="chatgpt_use_plan_note">Résumez vos enregistrements avec le forfait que vous avez déjà. Recly ne facture rien.</string>
-    <string name="chatgpt_continue">Continuer avec ChatGPT</string>
+    <string name="chatgpt_continue">Se connecter avec ChatGPT</string>
     <string name="chatgpt_using_plan">Utilise votre forfait ChatGPT</string>
     <string name="chatgpt_sign_out">Se déconnecter</string>
     <string name="chatgpt_model">Modèle</string>
     <string name="chatgpt_manage_usage">Gérer l’utilisation</string>
-    <string name="chatgpt_expired">OpenAI a mis fin à cette connexion. Pour vous reconnecter, choisissez Continuer avec ChatGPT.</string>
+    <string name="chatgpt_expired">OpenAI a mis fin à cette connexion. Reconnectez-vous avec ChatGPT.</string>
     <string name="chatgpt_finish_in_browser">Terminez la connexion dans votre navigateur</string>
     <string name="chatgpt_sign_in_failed">Impossible de se connecter à ChatGPT</string>
     <string name="chatgpt_revoke_unconfirmed">Déconnecté sur cet appareil, mais OpenAI ne l’a pas confirmé. Vous pouvez retirer Recly dans les réglages de ChatGPT.</string>

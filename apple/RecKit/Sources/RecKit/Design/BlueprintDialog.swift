@@ -96,12 +96,16 @@ extension View {
     /// on it, the sheet's edge its card's. The one presentation both shells use for a question that
     /// has to be answered before anything else happens — on the iPhone the bottom sheet the title is
     /// asked on ([blueprintBottomSheet]), which only its answers close.
+    ///
+    /// - Parameter onDismiss: the iPhone's tap outside it, for a question one of whose answers is to leave it for later
+    ///   (docs/08 "Organizing"); the Mac's sheet has Esc on that answer's button instead.
     public func blueprintDialog<Content: View>(
         isPresented: Binding<Bool>,
+        onDismiss: (() -> Void)? = nil,
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
         #if os(iOS)
-        blueprintBottomSheet(isPresented: isPresented.wrappedValue) {
+        blueprintBottomSheet(isPresented: isPresented.wrappedValue, onDismiss: onDismiss) {
             content().environment(\.blueprintDialogOnSheet, true)
         }
         #else
@@ -140,50 +144,68 @@ extension View {
     ///
     /// - Parameter scrolls: false for a card that scrolls its own body under a header that stays (the Mac's Ask,
     ///   2026-10-10): it is then handed the height there is rather than an endless one.
+    /// - Parameter onDismiss: a tap outside the card, for a question that can be left for later ([BlueprintDialogScrim]).
     public func blueprintDialogOverlay<Content: View>(
         isPresented: Binding<Bool>,
         scrolls: Bool = true,
+        onDismiss: (() -> Void)? = nil,
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
         overlay {
             if isPresented.wrappedValue {
-                BlueprintDialogScrim(scrolls: scrolls) { content() }
+                BlueprintDialogScrim(scrolls: scrolls, onDismiss: onDismiss) { content() }
             }
         }
     }
 }
 
 /// The dark behind a dialog drawn inside a screen: it dims what the question is about without
-/// hiding it, and swallows the taps that would otherwise reach what is underneath.
+/// hiding it, and swallows the taps that would otherwise reach what is underneath — or, given [onDismiss], takes a
+/// tap outside the card as leaving the question for later (docs/08 "Organizing").
 ///
 /// docs/09 trend 7 keeps material for chrome, so this is a flat wash of the page colour rather than
 /// a blur — there is nothing here for glass to be the chrome of.
 public struct BlueprintDialogScrim<Content: View>: View {
     @Environment(\.blueprint) private var blueprint
     private let scrolls: Bool
+    private let onDismiss: (() -> Void)?
     private let content: Content
 
-    public init(scrolls: Bool = true, @ViewBuilder content: () -> Content) {
+    public init(scrolls: Bool = true, onDismiss: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
         self.scrolls = scrolls
+        self.onDismiss = onDismiss
         self.content = content()
     }
 
     public var body: some View {
+        Group {
+            if let onDismiss {
+                scrim { content.contentShape(Rectangle()).onTapGesture {} }
+                    .onTapGesture(perform: onDismiss)
+                    .accessibilityAction(.escape, onDismiss)
+            } else {
+                scrim { content }
+            }
+        }
+        // The scrim is the dialog: a screen reader that could still reach the list behind it would
+        // be reading a screen the question has taken over.
+        .accessibilityAddTraits(.isModal)
+    }
+
+    /// The wash and [card] on it. Given [onDismiss], the card swallows its own taps, which are not taps outside it.
+    private func scrim<Card: View>(@ViewBuilder card: () -> Card) -> some View {
         ZStack {
             blueprint.palette.background.opacity(0.86)
             if scrolls {
                 ScrollView {
-                    content.padding(Space.m).frame(maxWidth: .infinity)
+                    card().padding(Space.m).frame(maxWidth: .infinity)
                 }
                 .scrollBounceBehavior(.basedOnSize)
             } else {
-                content.padding(Space.m).frame(maxWidth: .infinity, maxHeight: .infinity)
+                card().padding(Space.m).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .contentShape(Rectangle())
-        // The scrim is the dialog: a screen reader that could still reach the list behind it would
-        // be reading a screen the question has taken over.
-        .accessibilityAddTraits(.isModal)
     }
 }
 

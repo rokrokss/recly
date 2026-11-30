@@ -168,7 +168,7 @@ class ShellParityTest {
 
     /**
      * docs/08 "Organizing": signed in to ChatGPT and not agreed — a start from the app asks that first, ahead of the
-     * consent reminder, and goes on whatever the answer: Sign out, then the reminder and the recording.
+     * consent reminder, and goes on whatever the answer: Not now, then the reminder and the recording.
      */
     @Test
     fun `a start asks the organizing consent first and records whatever the answer`() = runBlocking {
@@ -189,7 +189,7 @@ class ShellParityTest {
         model.answerOrganizeConsent(false)
         assertFalse(model.chatGpt!!.organizeConsent)
         assertNull(model.organizeConsentStart)
-        assertNotNull(model.consentRequest, "the start did not go on after Sign out")
+        assertNotNull(model.consentRequest, "the start did not go on after Not now")
         model.consentConfirmed(dontAskAgain = false)
         withTimeout(TIMEOUT_MS) { while (!model.recording) delay(POLL_MS) }
         model.shutdown()

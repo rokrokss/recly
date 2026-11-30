@@ -65,7 +65,7 @@ that stays on.
 - **Files are the interface.** Transcripts are plain files next to the audio, in a
   [documented format](spec/) any agent, script or app can read. Transcribe on the device or with your
   own key (AssemblyAI, CLOVA, Deepgram, OpenAI, Azure and more), with speakers separated on the device
-  or by a provider that can, or not at all. Notes are your agent's job, not a paid tier — or, after **Continue with ChatGPT**, a summary from your
+  or by a provider that can, or not at all. Notes are your agent's job, not a paid tier — or, after **Sign in with ChatGPT**, a summary from your
   own ChatGPT plan: key points, decisions, to-dos, questions and sections of your own, made as you record
   and after you stop, which you can edit.
 - **Fix it, find it.** After a recording, fix a word, name the speakers, transcribe again with your

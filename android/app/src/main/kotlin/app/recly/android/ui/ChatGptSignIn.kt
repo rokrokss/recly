@@ -74,7 +74,7 @@ class ChatGptSignIn private constructor(private val context: Context) {
     }
 
     /**
-     * Continue with ChatGPT: listen, start the sign-in on that port, and hand [open] the page to show — the
+     * Sign in with ChatGPT: listen, start the sign-in on that port, and hand [open] the page to show — the
      * activity opens it, so the browser tab is part of the app's task. [open] false: nothing could show it.
      */
     fun signIn(open: (String) -> Boolean) {
@@ -138,7 +138,7 @@ class ChatGptSignIn private constructor(private val context: Context) {
         job?.cancel()
     }
 
-    /** No confirmation: Continue with ChatGPT signs back in to the same registration (docs/09 "AI view"). */
+    /** No confirmation: Sign in with ChatGPT signs back in (docs/09 "AI view"). */
     fun signOut() {
         // Signed out, neither the organizing question nor the welcome to the plan has anything left to say.
         _state.update { it.copy(failure = null, revokeUnconfirmed = false, notesConsent = false, welcome = false) }
@@ -194,6 +194,11 @@ class ChatGptSignIn private constructor(private val context: Context) {
     fun agreeToNotes() {
         _state.update { it.copy(notesConsent = false) }
         scope.launch { runCatching { CoreModule.get(context).core.notes.consent() } }
+    }
+
+    /** docs/08 "Organizing": Not now — or back, or a tap outside it — under that question: a start asks again. */
+    fun notesLater() {
+        _state.update { it.copy(notesConsent = false) }
     }
 
     private suspend fun account(): ChatGptAccount = CoreModule.get(context).core.chatGpt

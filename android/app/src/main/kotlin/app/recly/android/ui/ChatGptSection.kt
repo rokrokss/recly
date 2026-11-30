@@ -55,7 +55,7 @@ fun ChatGptSection() {
     }
     LaunchedEffect(Unit) { signIn.refresh() }
     // docs/08 "Organizing": the question first, then — still signed in — the welcome.
-    if (ui.notesConsent) NotesConsentDialog(onContinue = signIn::agreeToNotes, onSignOut = signIn::signOut)
+    if (ui.notesConsent) NotesConsentDialog(onContinue = signIn::agreeToNotes, onLater = signIn::notesLater)
     else if (ui.welcome) WelcomeDialog(onManageUsage = { signIn.dismissWelcome(); context.openUrl(CHATGPT_USAGE_URL) }, onDone = signIn::dismissWelcome)
     val current = connection
     if (current is ChatGptConnection.Unavailable) return
@@ -129,17 +129,17 @@ fun ChatGptSection() {
 
 /**
  * docs/08 "Organizing": the express consent OpenAI's terms ask for before the plan is used in the background — after a
- * sign-in, and at a recording start from the record screen while the core says it is still to ask. Only its two
- * answers close it: Continue agrees, Sign out is the account row's own sign-out.
+ * sign-in, and at a recording start from the record screen while the core says it is still to ask. Continue agrees;
+ * Not now, back or a tap outside it answers nothing, and the next start asks again.
  */
 @Composable
-internal fun NotesConsentDialog(onContinue: () -> Unit, onSignOut: () -> Unit) {
+internal fun NotesConsentDialog(onContinue: () -> Unit, onLater: () -> Unit) {
     BlueprintDialog(
         title = stringResource(R.string.notes_consent_title),
-        onDismissRequest = {},
+        onDismissRequest = onLater,
         actions = {
-            BlueprintButton(stringResource(R.string.chatgpt_sign_out), onSignOut, tone = ButtonTone.QUIET,
-                modifier = Modifier.testTag("notes-consent-sign-out"))
+            BlueprintButton(stringResource(R.string.action_not_now), onLater, tone = ButtonTone.QUIET,
+                modifier = Modifier.testTag("notes-consent-later"))
             BlueprintButton(stringResource(R.string.notes_consent_continue), onContinue, tone = ButtonTone.PRIMARY,
                 modifier = Modifier.testTag("notes-consent-continue"))
         },

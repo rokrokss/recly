@@ -228,16 +228,12 @@ class RecordingViewModel @JvmOverloads constructor(
     }
 
     /**
-     * docs/08 "Organizing": the answer to organizing — Continue agrees, Sign out is the ChatGPT sign-out Settings has —
-     * and then the start goes on as if the question had not been due.
+     * docs/08 "Organizing": the answer to organizing — Continue agrees; Not now, back or a tap outside it answers nothing,
+     * and the next start asks again — and then the start goes on as if the question had not been due.
      */
     fun notesConsentAnswered(agreed: Boolean) {
         viewModelScope.launch {
-            if (agreed) {
-                runCatching { core().notes.consent() }
-            } else {
-                ChatGptSignIn.get(getApplication()).signOut()
-            }
+            if (agreed) runCatching { core().notes.consent() }
             val ask = settings.askConsent.first()
             _state.update { it.notesConsentAnswered(ask) }
         }

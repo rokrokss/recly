@@ -590,8 +590,8 @@ final class RecordingModel: ObservableObject, RecordingCommands {
         }
     }
 
-    /// The consent sheet's answer: Continue agrees (and allows ChatGPT as a destination), Sign out signs out — and the
-    /// recording goes on to start either way.
+    /// The consent sheet's answer: Continue agrees (and allows ChatGPT as a destination), Not now — or a tap outside
+    /// it — leaves it to the next start; the recording goes on to start either way.
     func organizeConsentAnswered(_ answer: OrganizeConsent.Answer) {
         organizeConsentPrompt = false
         Task {

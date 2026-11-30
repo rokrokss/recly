@@ -50140,145 +50140,145 @@
         }
       }
     },
-    "Continue with ChatGPT": {
+    "Sign in with ChatGPT": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Continue with ChatGPT"
+            "value": "Sign in with ChatGPT"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChatGPT로 계속하기"
+            "value": "ChatGPT로 로그인"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChatGPTで続ける"
+            "value": "ChatGPTでログイン"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "通过ChatGPT继续"
+            "value": "使用ChatGPT登录"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "透過ChatGPT繼續"
+            "value": "使用ChatGPT登入"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Continuar con ChatGPT"
+            "value": "Iniciar sesión con ChatGPT"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Continuer avec ChatGPT"
+            "value": "Se connecter avec ChatGPT"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit ChatGPT fortfahren"
+            "value": "Mit ChatGPT anmelden"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Continuar com o ChatGPT"
+            "value": "Entrar com o ChatGPT"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Continuar com o ChatGPT"
+            "value": "Iniciar sessão com o ChatGPT"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المتابعة باستخدام ChatGPT"
+            "value": "تسجيل الدخول باستخدام ChatGPT"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChatGPT के साथ जारी रखें"
+            "value": "ChatGPT से साइन इन करें"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Продолжить с ChatGPT"
+            "value": "Войти через ChatGPT"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Continua con ChatGPT"
+            "value": "Accedi con ChatGPT"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kontynuuj z ChatGPT"
+            "value": "Zaloguj się przez ChatGPT"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChatGPT ile devam et"
+            "value": "ChatGPT ile oturum aç"
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Magpatuloy gamit ang ChatGPT"
+            "value": "Mag-sign in gamit ang ChatGPT"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChatGPT দিয়ে চালিয়ে যান"
+            "value": "ChatGPT দিয়ে সাইন ইন করুন"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "ChatGPT کے ساتھ جاری رکھیں"
+            "value": "ChatGPT کے ساتھ سائن اِن کریں"
           }
         },
         "sw": {
           "stringUnit": {
             "state": "translated",
-            "value": "Endelea na ChatGPT"
+            "value": "Ingia kwa ChatGPT"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tiếp tục với ChatGPT"
+            "value": "Đăng nhập bằng ChatGPT"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "ادامه با ChatGPT"
+            "value": "ورود با ChatGPT"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ดำเนินการต่อด้วย ChatGPT"
+            "value": "ลงชื่อเข้าใช้ด้วย ChatGPT"
           }
         }
       }
@@ -50855,145 +50855,145 @@
         }
       }
     },
-    "OpenAI ended this sign-in. Continue with ChatGPT to sign in again.": {
+    "OpenAI ended this sign-in. Sign in with ChatGPT again.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI ended this sign-in. Continue with ChatGPT to sign in again."
+            "value": "OpenAI ended this sign-in. Sign in with ChatGPT again."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI가 로그인을 해제했습니다. ChatGPT로 계속하기를 눌러 다시 로그인하세요."
+            "value": "OpenAI가 로그인을 해제했습니다. ChatGPT로 다시 로그인하세요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAIがこのログインを終了しました。もう一度ログインするには「ChatGPTで続ける」を押してください。"
+            "value": "OpenAIがこのログインを終了しました。もう一度ChatGPTでログインしてください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI已结束此次登录。要重新登录，请点按“通过ChatGPT继续”。"
+            "value": "OpenAI已结束此次登录。请使用ChatGPT重新登录。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI已結束此次登入。若要重新登入，請點按「透過ChatGPT繼續」。"
+            "value": "OpenAI已結束此次登入。請使用ChatGPT重新登入。"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI finalizó este inicio de sesión. Para volver a iniciar sesión, toca Continuar con ChatGPT."
+            "value": "OpenAI finalizó este inicio de sesión. Vuelve a iniciar sesión con ChatGPT."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI a mis fin à cette connexion. Pour vous reconnecter, choisissez Continuer avec ChatGPT."
+            "value": "OpenAI a mis fin à cette connexion. Reconnectez-vous avec ChatGPT."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI hat diese Anmeldung beendet. Zum erneuten Anmelden „Mit ChatGPT fortfahren“ wählen."
+            "value": "OpenAI hat diese Anmeldung beendet. Erneut mit ChatGPT anmelden."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A OpenAI encerrou este login. Para entrar de novo, toque em Continuar com o ChatGPT."
+            "value": "A OpenAI encerrou este login. Entre de novo com o ChatGPT."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "A OpenAI terminou esta sessão. Para iniciar sessão novamente, toque em Continuar com o ChatGPT."
+            "value": "A OpenAI terminou esta sessão. Inicie sessão novamente com o ChatGPT."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أنهت OpenAI تسجيل الدخول هذا. لتسجيل الدخول مرة أخرى، اختر المتابعة باستخدام ChatGPT."
+            "value": "أنهت OpenAI تسجيل الدخول هذا. سجّل الدخول باستخدام ChatGPT مرة أخرى."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI ने यह साइन-इन समाप्त कर दिया। फिर से साइन इन करने के लिए ChatGPT के साथ जारी रखें चुनें।"
+            "value": "OpenAI ने यह साइन-इन समाप्त कर दिया। ChatGPT से फिर से साइन इन करें।"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI завершила этот вход. Чтобы войти снова, выберите «Продолжить с ChatGPT»."
+            "value": "OpenAI завершила этот вход. Войдите снова через ChatGPT."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI ha chiuso questo accesso. Per accedere di nuovo, scegli Continua con ChatGPT."
+            "value": "OpenAI ha chiuso questo accesso. Accedi di nuovo con ChatGPT."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI zakończyło to logowanie. Aby zalogować się ponownie, wybierz Kontynuuj z ChatGPT."
+            "value": "OpenAI zakończyło to logowanie. Zaloguj się ponownie przez ChatGPT."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI bu oturumu sonlandırdı. Yeniden oturum açmak için ChatGPT ile devam et seçeneğini kullanın."
+            "value": "OpenAI bu oturumu sonlandırdı. ChatGPT ile yeniden oturum açın."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tinapos ng OpenAI ang sign-in na ito. Para mag-sign in muli, piliin ang Magpatuloy gamit ang ChatGPT."
+            "value": "Tinapos ng OpenAI ang sign-in na ito. Mag-sign in muli gamit ang ChatGPT."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI এই সাইন-ইন শেষ করেছে। আবার সাইন ইন করতে ChatGPT দিয়ে চালিয়ে যান বেছে নিন।"
+            "value": "OpenAI এই সাইন-ইন শেষ করেছে। আবার ChatGPT দিয়ে সাইন ইন করুন।"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI نے یہ سائن اِن ختم کر دیا۔ دوبارہ سائن اِن کرنے کے لیے ChatGPT کے ساتھ جاری رکھیں منتخب کریں۔"
+            "value": "OpenAI نے یہ سائن اِن ختم کر دیا۔ ChatGPT کے ساتھ دوبارہ سائن اِن کریں۔"
           }
         },
         "sw": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI imemaliza kuingia huku. Ili kuingia tena, chagua Endelea na ChatGPT."
+            "value": "OpenAI imemaliza kuingia huku. Ingia tena kwa ChatGPT."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI đã kết thúc lần đăng nhập này. Để đăng nhập lại, hãy chọn Tiếp tục với ChatGPT."
+            "value": "OpenAI đã kết thúc lần đăng nhập này. Hãy đăng nhập lại bằng ChatGPT."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI این ورود را پایان داد. برای ورود دوباره، «ادامه با ChatGPT» را انتخاب کنید."
+            "value": "OpenAI این ورود را پایان داد. دوباره با ChatGPT وارد شوید."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenAI สิ้นสุดการลงชื่อเข้าใช้นี้แล้ว หากต้องการลงชื่อเข้าใช้อีกครั้ง ให้เลือกดำเนินการต่อด้วย ChatGPT"
+            "value": "OpenAI สิ้นสุดการลงชื่อเข้าใช้นี้แล้ว ลงชื่อเข้าใช้ด้วย ChatGPT อีกครั้ง"
           }
         }
       }

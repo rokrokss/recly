@@ -368,12 +368,12 @@
     <string name="chatgpt_title">ChatGPT</string>
     <string name="chatgpt_use_plan">ChatGPT-Abo verwenden</string>
     <string name="chatgpt_use_plan_note">Aufnahmen mit dem vorhandenen Abo zusammenfassen. Recly berechnet dafür nichts.</string>
-    <string name="chatgpt_continue">Mit ChatGPT fortfahren</string>
+    <string name="chatgpt_continue">Mit ChatGPT anmelden</string>
     <string name="chatgpt_using_plan">ChatGPT-Abo wird verwendet</string>
     <string name="chatgpt_sign_out">Abmelden</string>
     <string name="chatgpt_model">Modell</string>
     <string name="chatgpt_manage_usage">Nutzung verwalten</string>
-    <string name="chatgpt_expired">OpenAI hat diese Anmeldung beendet. Zum erneuten Anmelden „Mit ChatGPT fortfahren“ wählen.</string>
+    <string name="chatgpt_expired">OpenAI hat diese Anmeldung beendet. Erneut mit ChatGPT anmelden.</string>
     <string name="chatgpt_finish_in_browser">Anmeldung im Browser abschließen</string>
     <string name="chatgpt_sign_in_failed">Anmeldung bei ChatGPT fehlgeschlagen</string>
     <string name="chatgpt_revoke_unconfirmed">Auf diesem Gerät abgemeldet, aber OpenAI hat es nicht bestätigt. Recly lässt sich in den ChatGPT-Einstellungen entfernen.</string>

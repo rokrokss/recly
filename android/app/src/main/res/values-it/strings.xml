@@ -368,12 +368,12 @@
     <string name="chatgpt_title">ChatGPT</string>
     <string name="chatgpt_use_plan">Usa il tuo piano ChatGPT</string>
     <string name="chatgpt_use_plan_note">Riepiloga le registrazioni con il piano che hai già. Recly non addebita nulla.</string>
-    <string name="chatgpt_continue">Continua con ChatGPT</string>
+    <string name="chatgpt_continue">Accedi con ChatGPT</string>
     <string name="chatgpt_using_plan">Stai usando il tuo piano ChatGPT</string>
     <string name="chatgpt_sign_out">Esci dall’account</string>
     <string name="chatgpt_model">Modello</string>
     <string name="chatgpt_manage_usage">Gestisci utilizzo</string>
-    <string name="chatgpt_expired">OpenAI ha chiuso questo accesso. Per accedere di nuovo, scegli Continua con ChatGPT.</string>
+    <string name="chatgpt_expired">OpenAI ha chiuso questo accesso. Accedi di nuovo con ChatGPT.</string>
     <string name="chatgpt_finish_in_browser">Completa l’accesso nel browser</string>
     <string name="chatgpt_sign_in_failed">Impossibile accedere a ChatGPT</string>
     <string name="chatgpt_revoke_unconfirmed">Disconnesso su questo dispositivo, ma OpenAI non l’ha confermato. Puoi rimuovere Recly nelle impostazioni di ChatGPT.</string>

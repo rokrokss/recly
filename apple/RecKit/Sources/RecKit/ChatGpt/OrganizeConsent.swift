@@ -10,8 +10,9 @@ public enum OrganizeConsent {
     public enum Answer: Equatable, Sendable {
         /// `Continue`: organize.
         case agree
-        /// `Sign out`: the existing ChatGPT sign-out.
-        case signOut
+        /// `Not now`, or the sheet closed without an answer: nothing is organized, and a start from the app's own
+        /// screen asks again.
+        case later
     }
 
     /// Whether a start asks first: one from the app's own screen, while the core says the user has not answered
@@ -35,19 +36,17 @@ public enum OrganizeConsent {
 
     /// What an answer does. Continue agrees (`notes.consent()`) and, where the plan needs the user's permission as a
     /// destination — the iPhone ([allowDestination]) — gives it in the same action, since without it nothing is sent.
-    /// Sign out signs out of ChatGPT, which takes any consent with it.
+    /// Not now does nothing: the core still says it is to ask (`notes.needsConsent()`).
     ///
     /// - Returns: false when the agreement could not be written; the core then asks again at the next start.
     @discardableResult
     public static func apply(
         _ answer: Answer,
         consent: () async throws -> Void,
-        allowDestination: (() async throws -> Void)?,
-        signOut: () -> Void
+        allowDestination: (() async throws -> Void)?
     ) async -> Bool {
         switch answer {
-        case .signOut:
-            signOut()
+        case .later:
             return true
         case .agree:
             do {
@@ -62,7 +61,7 @@ public enum OrganizeConsent {
 }
 
 /// docs/08 "Organizing": the consent sheet — what is sent, when, and that it counts toward the plan — with
-/// `Sign out` and `Continue`. The shells present it where their other questions go: the iPhone's in the screen, the
+/// `Not now` (Esc on the Mac, a tap outside it on the iPhone) and `Continue`. The shells present it where their other questions go: the iPhone's in the screen, the
 /// Mac's as a panel at a start and over the surface the sign-in was started from. [permission]
 /// ([OrganizeConsent.permission]) adds that destination's disclosure — the summary permission dialog's own — and Continue
 /// waits for its box.
@@ -81,8 +80,9 @@ public struct OrganizeConsentDialog: View {
     public var body: some View {
         let agreed = OrganizeConsent.continued(permission: permission, trainingOff: trainingOff)
         BlueprintDialog(title: loc("Recly summarizes while you record")) {
-            BlueprintButton(loc("Sign out"), tone: .quiet) { answer(.signOut) }
-                .accessibilityIdentifier("organize-sign-out")
+            BlueprintButton(loc("Not now"), tone: .quiet) { answer(.later) }
+                .keyboardShortcut(.cancelAction)
+                .accessibilityIdentifier("organize-later")
             BlueprintButton(loc("Continue"), tone: .primary) { if let agreed { answer(agreed) } }
                 .disabled(agreed == nil)
                 .keyboardShortcut(.defaultAction)

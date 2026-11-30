@@ -257,7 +257,7 @@ fun RecordingSection(
     }
     // docs/08 "Organizing": asked before the reminder; either answer goes on with the start.
     if (state.notesConsentPrompt) {
-        NotesConsentDialog(onContinue = { onNotesConsentAnswered(true) }, onSignOut = { onNotesConsentAnswered(false) })
+        NotesConsentDialog(onContinue = { onNotesConsentAnswered(true) }, onLater = { onNotesConsentAnswered(false) })
     }
 }
 

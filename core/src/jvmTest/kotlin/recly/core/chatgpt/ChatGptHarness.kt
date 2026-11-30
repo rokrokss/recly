@@ -60,22 +60,24 @@ internal class ChatGptHarness(requireTransferConsent: Boolean = false, locale: S
         scope: String = ChatGptAccount.SCOPE,
         subject: String = SUBJECT,
         idToken: Boolean = true,
+        email: String = EMAIL,
+        client: String = CLIENT,
     ): String = buildJsonObject {
         put("access_token", access)
         refresh?.let { put("refresh_token", it) }
-        if (idToken) put("id_token", idToken(subject, nonce))
+        if (idToken) put("id_token", idToken(subject, nonce, email, client))
         put("token_type", "Bearer")
         put("expires_in", expiresIn)
         put("scope", scope)
         earliestRefreshAt?.let { put("earliest_refresh_at", it) }
     }.toString()
 
-    fun idToken(subject: String, nonce: String?): String {
+    fun idToken(subject: String, nonce: String?, email: String = EMAIL, client: String = CLIENT): String {
         val claims = buildJsonObject {
             put("iss", ChatGptAccount.AUTH)
-            put("aud", CLIENT)
+            put("aud", client)
             put("sub", subject)
-            put("email", EMAIL)
+            put("email", email)
             put("exp", clock.now().epochSeconds + 3600)
             nonce?.let { put("nonce", it) }
         }

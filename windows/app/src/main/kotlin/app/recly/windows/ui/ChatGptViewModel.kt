@@ -164,7 +164,7 @@ class ChatGptViewModel(
 
     /**
      * docs/08 "Organizing": the consent question is up — right after a sign-in, or in front of a recording start
-     * ([askOrganizeConsent]). Continue agrees, Sign out signs out ([answerOrganizeConsent]).
+     * ([askOrganizeConsent]). Continue agrees; Not now leaves it to the next start ([answerOrganizeConsent]).
      */
     var organizeConsent: Boolean by mutableStateOf(false)
         private set
@@ -292,7 +292,7 @@ class ChatGptViewModel(
         action = ProcessingState.IDLE
     }
 
-    /** No confirmation: Continue with ChatGPT signs back in to the same registration (docs/09 "AI view"). */
+    /** No confirmation: Sign in with ChatGPT signs back in (docs/09 "AI view"). */
     fun signOut() {
         notice = null
         scope.launch {
@@ -459,17 +459,16 @@ class ChatGptViewModel(
     }
 
     /**
-     * The consent question's answer: Continue ([agree] true) agrees, Sign out (false) is Settings' own sign-out, and a
-     * question closed without either (null) leaves it to be asked at the next start. The welcome a first sign-in
-     * earned follows, unless the answer was to sign out.
+     * The consent question's answer: Continue ([agree] true) agrees; Not now, or the question closed (false), leaves it
+     * to be asked at the next start. The welcome a first sign-in earned follows either way.
      */
-    fun answerOrganizeConsent(agree: Boolean?) {
+    fun answerOrganizeConsent(agree: Boolean) {
         organizeConsent = false
         val welcomeNext = welcomeAfterConsent
         welcomeAfterConsent = false
-        when (agree) {
+        if (agree) {
             // Only while it is still wanted: a sign-out meanwhile must not leave an agreement for the next sign-in.
-            true -> scope.launch {
+            scope.launch {
                 try {
                     if (notes.needsConsent()) notes.consent()
                 } catch (e: CancellationException) {
@@ -478,11 +477,6 @@ class ChatGptViewModel(
                     logger.log(Logger.Level.ERROR, "shell.chatgpt.consent.failed", error = e)
                 }
             }
-            false -> {
-                signOut()
-                return
-            }
-            null -> Unit
         }
         if (welcomeNext) welcome = true
     }

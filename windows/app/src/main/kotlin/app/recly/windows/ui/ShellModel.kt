@@ -1112,10 +1112,10 @@ class ShellModel(
     }
 
     /**
-     * docs/08 "Organizing": the organizing consent question's answer — Continue (true), Sign out (false), or closed
-     * without either (null). A recording start that was waiting for it goes on, whatever the answer.
+     * docs/08 "Organizing": the organizing consent question's answer — Continue (true), or Not now or closed (false). A
+     * recording start that was waiting for it goes on, whatever the answer.
      */
-    fun answerOrganizeConsent(agree: Boolean?) {
+    fun answerOrganizeConsent(agree: Boolean) {
         chatGpt?.answerOrganizeConsent(agree)
         val mode = organizeConsentStart ?: return
         organizeConsentStart = null

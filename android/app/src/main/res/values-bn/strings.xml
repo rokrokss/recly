@@ -368,12 +368,12 @@
     <string name="chatgpt_title">ChatGPT</string>
     <string name="chatgpt_use_plan">আপনার ChatGPT প্ল্যান ব্যবহার করুন</string>
     <string name="chatgpt_use_plan_note">আপনার বর্তমান প্ল্যান দিয়েই রেকর্ডিংয়ের সারাংশ তৈরি করুন। Recly এর জন্য কোনো চার্জ নেয় না।</string>
-    <string name="chatgpt_continue">ChatGPT দিয়ে চালিয়ে যান</string>
+    <string name="chatgpt_continue">ChatGPT দিয়ে সাইন ইন করুন</string>
     <string name="chatgpt_using_plan">আপনার ChatGPT প্ল্যান ব্যবহার হচ্ছে</string>
     <string name="chatgpt_sign_out">সাইন-আউট করুন</string>
     <string name="chatgpt_model">মডেল</string>
     <string name="chatgpt_manage_usage">ব্যবহার পরিচালনা করুন</string>
-    <string name="chatgpt_expired">OpenAI এই সাইন-ইন শেষ করেছে। আবার সাইন ইন করতে ChatGPT দিয়ে চালিয়ে যান বেছে নিন।</string>
+    <string name="chatgpt_expired">OpenAI এই সাইন-ইন শেষ করেছে। আবার ChatGPT দিয়ে সাইন ইন করুন।</string>
     <string name="chatgpt_finish_in_browser">আপনার ব্রাউজারে সাইন ইন শেষ করুন</string>
     <string name="chatgpt_sign_in_failed">ChatGPT-তে সাইন ইন করা যায়নি</string>
     <string name="chatgpt_revoke_unconfirmed">এই ডিভাইসে সাইন আউট হয়েছে, কিন্তু OpenAI তা নিশ্চিত করেনি। ChatGPT সেটিংসে Recly সরাতে পারেন।</string>

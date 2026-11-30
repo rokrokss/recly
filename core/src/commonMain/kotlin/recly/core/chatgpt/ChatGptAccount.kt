@@ -88,9 +88,10 @@ internal class ChatGptFailure(val reason: String, val grantError: String? = null
 
 /**
  * docs/15 §10 "Sign in with ChatGPT": the user's own ChatGPT plan, through OpenAI's open-source flow
- * (<https://developers.openai.com/siwc/token-sharing-open-source/sign-in>, checked 2026-10-09). The first
- * sign-in registers this installation as a public client (`dynamic_agent_client`, no secret); every later
- * one reuses the client id OpenAI issued, which is kept through sign-outs as OpenAI asks. The redirect is a
+ * (<https://developers.openai.com/siwc/token-sharing-open-source/sign-in>, checked 2026-10-09). Every
+ * sign-in registers this installation as a public client (`dynamic_agent_client`, no secret) and keeps the
+ * client id OpenAI issued for its refreshes and its sign-out — not reused for the next sign-in, which would
+ * hold the user to that client's account (docs/15 §10, 2026-11-30). The redirect is a
  * loopback the shell listens on — OpenAI accepts only `http://127.0.0.1:<port>/auth/callback` — so the shell
  * owns the socket and the browser, and this class owns the rest: PKCE, the exchange, the rotating refresh
  * token, the model list.
@@ -168,16 +169,19 @@ class ChatGptAccount internal constructor(
     /**
      * Starts a sign-in on [redirectUri], the loopback the shell is listening on. A second call replaces the
      * first: only the newest sign-in can finish.
+     *
+     * Always a new registration with no login hint (docs/15 §10): OpenAI's page then offers the
+     * browser's accounts and any other, where the saved client id and its email went straight to the saved account.
      */
     @Throws(Throwable::class)
     suspend fun beginSignIn(redirectUri: String): ChatGptSignIn {
         check(available()) { "ChatGPT is not offered here" }
         require(LOOPBACK.matches(redirectUri)) { "Not a loopback callback: $redirectUri" }
-        val (registration, host) = mutex.withLock { registration() to hostId() }
-        val next = Pending(random(), random(), random() + random(), redirectUri, registration?.clientId)
+        val (registered, host) = mutex.withLock { (registration() != null) to hostId() }
+        val next = Pending(random(), random(), random() + random(), redirectUri, firstOnDevice = !registered)
         pending = next
         val parameters = buildList {
-            add("client_id" to (registration?.clientId ?: REGISTRATION))
+            add("client_id" to REGISTRATION)
             add("response_type" to "code")
             add("resource" to API)
             add("scope" to SCOPE)
@@ -187,9 +191,7 @@ class ChatGptAccount internal constructor(
             add("code_challenge" to next.verifier.encodeUtf8().sha256().base64Url().trimEnd('='))
             add("code_challenge_method" to "S256")
             add("ext_agent_host_id" to host)
-            // The app's name goes only with a new registration; a returning one is recognised by its client id.
-            if (registration == null) add("agent_name_hint" to agentName())
-            registration?.account?.takeIf { '@' in it }?.let { add("login_hint" to it) }
+            add("agent_name_hint" to agentName())
         }
         return ChatGptSignIn("$AUTH/api/accounts/authorize?" + parameters.formUrlEncode(), next.state)
     }
@@ -215,14 +217,12 @@ class ChatGptAccount internal constructor(
                 else CoreMessage.PROVIDER_ERROR.code(detail = error),
             )
         }
-        // A new registration learns its client id here; a returning one may get none back, or must get its own.
-        val returned = query["client_id"]?.takeIf { it.isNotEmpty() }
-        val clientId = started.clientId ?: returned?.takeIf { it != REGISTRATION }
+        // The new registration learns its client id here.
+        val clientId = query["client_id"]?.takeIf { it.isNotEmpty() && it != REGISTRATION }
             ?: throw ChatGptFailure(CoreMessage.PROVIDER_ERROR.code(detail = "no client id"))
-        if (returned != null && returned != clientId) throw ChatGptFailure(CoreMessage.PROVIDER_ERROR.code(detail = "client id changed"))
         val code = query["code"] ?: throw ChatGptFailure(CoreMessage.PROVIDER_ERROR.code(detail = "no code"))
         // The code is spent by the exchange: what it returns is kept even if the caller has gone.
-        withContext(NonCancellable) {
+        val replaced = withContext(NonCancellable) {
             val tokens = tokenRequest(
                 "grant_type" to "authorization_code",
                 "client_id" to clientId,
@@ -236,40 +236,32 @@ class ChatGptAccount internal constructor(
                 tokens.string("refresh_token")?.let { revokeQuietly(clientId, it) }
                 throw e
             }
-            val changed = mutex.withLock {
-                val saved = registration()
-                if (saved != null && saved.subject != identity.subject) {
-                    // A client id is one account's (docs/15 §10). Another account signed in on it: keep nothing,
-                    // and let the next sign-in register that account afresh.
-                    delete(REGISTRATION_KEY)
-                    return@withLock true
-                }
-                // Kept before the plan is checked: a returning sign-in reuses this client id, never registers again.
-                val account = identity.email ?: identity.name ?: saved?.account ?: AGENT_NAME
-                write(REGISTRATION_KEY, providerJson.encodeToString(Registration.serializer(), Registration(clientId, identity.subject, account)))
-                false
-            }
-            if (changed) {
-                tokens.string("refresh_token")?.let { revokeQuietly(clientId, it) }
-                throw ChatGptFailure(CoreMessage.PROVIDER_ERROR.code(detail = "account changed"))
-            }
             if (planScope(tokens) != true) {
                 tokens.string("refresh_token")?.let { revokeQuietly(clientId, it) }
                 throw ChatGptFailure(CoreMessage.CHATGPT_PLAN_REQUIRED.code())
             }
             val session = session(tokens, previous = null)
-            mutex.withLock { writeSession(session) }
+            // Another account than the one saved: the consent to organize was that one's sign-in's (docs/08
+            // "Organizing"), so it goes before this one is kept, and nothing runs on this plan until its user agrees.
+            val replaced = mutex.withLock { registration()?.let { it.subject != identity.subject } ?: false }
+            if (replaced) quietly("signedOut") { signedOut() }
+            mutex.withLock {
+                val account = identity.email ?: identity.name ?: registration()?.takeUnless { replaced }?.account ?: AGENT_NAME
+                write(REGISTRATION_KEY, providerJson.encodeToString(Registration.serializer(), Registration(clientId, identity.subject, account)))
+                writeSession(session)
+            }
+            replaced
         }
-        deps.logger.log(Logger.Level.INFO, "chatgpt.signin", mapOf("registered" to (started.clientId == null)))
+        deps.logger.log(Logger.Level.INFO, "chatgpt.signin", mapOf("accountChanged" to replaced))
         refresh()
         quietly("signedIn") { signedIn() }
-        ChatGptResult.Done(welcome = started.clientId == null)
+        ChatGptResult.Done(welcome = started.firstOnDevice)
     }
 
     /**
-     * Revokes the sign-in at OpenAI, then forgets its tokens here. The registration stays, so signing in again
-     * reuses the client id instead of adding another Recly to the account. [ChatGptResult.Failed] means OpenAI
-     * could not be told — signed out on this device all the same; ChatGPT settings can disconnect Recly.
+     * Revokes the sign-in at OpenAI, then forgets its tokens here. The registration stays, so the welcome stays the
+     * device's first sign-in's; the next sign-in registers afresh all the same (docs/15 §10). [ChatGptResult.Failed]
+     * means OpenAI could not be told — signed out on this device all the same; ChatGPT settings can disconnect Recly.
      */
     @Throws(Throwable::class)
     suspend fun signOut(): ChatGptResult {
@@ -633,7 +625,8 @@ class ChatGptAccount internal constructor(
         val nonce: String,
         val verifier: String,
         val redirectUri: String,
-        val clientId: String?,
+        /** Nothing was registered here when it started: the sign-in the shells welcome once (docs/09 "AI view"). */
+        val firstOnDevice: Boolean,
     )
 
     private data class Identity(val subject: String, val email: String?, val name: String?)

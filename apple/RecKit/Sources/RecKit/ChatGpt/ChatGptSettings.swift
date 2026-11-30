@@ -186,11 +186,9 @@ public final class ChatGptSettingsModel: ObservableObject {
     public var organizePermission: [TransferTarget] { OrganizeConsent.permission(destinationAllowed: fillAllowed) }
 
     /// docs/08 "Organizing": the consent sheet's answer — after a sign-in, or at a start. Continue agrees and, on the
-    /// iPhone, allows the plan as a destination in the same action; Sign out is the section's own sign-out. Signed out,
-    /// there is no welcome to show either.
+    /// iPhone, allows the plan as a destination in the same action; Not now leaves it to the next start.
     public func answerOrganizeConsent(_ answer: OrganizeConsent.Answer) async {
         organizeConsent = false
-        if answer == .signOut { welcome = false }
         let core = core
         // Only where the core asks for the permission at all: it refuses a grant anywhere else.
         var allowDestination: (() async throws -> Void)?
@@ -200,8 +198,7 @@ public final class ChatGptSettingsModel: ObservableObject {
         let agreed = await OrganizeConsent.apply(
             answer,
             consent: { try await core.notes.consent() },
-            allowDestination: allowDestination,
-            signOut: { signOut() }
+            allowDestination: allowDestination
         )
         if !agreed { logger.error("shell.chatgpt.organize.consent.failed") }
     }

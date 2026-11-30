@@ -26,6 +26,11 @@ import recly.core.message.CoreMessage
 class ChatGptAccountTest {
     private val h = ChatGptHarness()
 
+    private companion object {
+        const val OTHER = "other@example.com"
+        const val OTHER_CLIENT = "oaiapp_other"
+    }
+
     @Test
     fun `a first sign-in registers this device, keeps the issued client id and lists the plan's models`() = runBlocking {
         val signIn = h.account.beginSignIn(REDIRECT)
@@ -60,7 +65,7 @@ class ChatGptAccountTest {
     }
 
     @Test
-    fun `signing in again reuses the client id and the host, with a login hint and no app name`() = runBlocking {
+    fun `signing in again registers afresh on the same host, with no login hint`() = runBlocking {
         h.signIn()
         val host = h.held()["host"]
         h.server.reply("""{"issuer":"https://auth.openai.com","revocation_endpoint":"https://auth.openai.com/oauth/revoke"}""")
@@ -69,20 +74,52 @@ class ChatGptAccountTest {
         val revoke = form(h.server.requests.last().text)
         assertEquals("refresh-1", revoke["token"])
         assertEquals(CLIENT, revoke["client_id"])
-        assertEquals(setOf("host", "registration"), h.held().keys, "signing out keeps the registration for the next sign-in")
+        assertEquals(setOf("host", "registration"), h.held().keys)
         assertEquals(ChatGptConnection.SignedOut, h.account.observe().value)
 
         val signIn = h.account.beginSignIn(REDIRECT)
         val query = Url(signIn.authorizationUrl).parameters
-        assertEquals(CLIENT, query["client_id"])
-        assertEquals(EMAIL, query["login_hint"])
+        assertEquals("dynamic_agent_client", query["client_id"], "the saved client id would hold the user to its account")
+        assertNull(query["login_hint"], "OpenAI's page offers the browser's accounts and any other")
+        assertEquals("Recly macOS", query["agent_name_hint"])
         assertEquals(host, query["ext_agent_host_id"])
-        assertNull(query["agent_name_hint"])
-        h.server.reply(h.tokens("access-2", "refresh-2", nonce = query["nonce"]))
+        h.server.reply(h.tokens("access-2", "refresh-2", nonce = query["nonce"], client = OTHER_CLIENT))
         h.server.reply(ChatGptHarness.MODELS)
-        // A returning sign-in's callback may carry no client id at all.
-        assertEquals(ChatGptResult.Done(welcome = false), h.account.finishSignIn("$REDIRECT?code=code-2&state=${signIn.state}"))
-        assertEquals(CLIENT, form(h.server.requests[h.server.requests.size - 2].text)["client_id"])
+        assertEquals(
+            ChatGptResult.Done(welcome = false),
+            h.account.finishSignIn("$REDIRECT?code=code-2&state=${signIn.state}&client_id=$OTHER_CLIENT"),
+            "the welcome is the device's first sign-in only",
+        )
+        assertEquals(OTHER_CLIENT, form(h.server.requests[h.server.requests.size - 2].text)["client_id"])
+        assertTrue(OTHER_CLIENT in h.held()["registration"]!!, "the new client id refreshes and signs out")
+    }
+
+    @Test
+    fun `after an ended sign-in the same account keeps its consent, and another takes the saved one's place without it`() = runBlocking {
+        h.signIn()
+        var consentCleared = 0
+        h.account.signedOut = {
+            assertNull(h.held()["session"], "nothing runs on the other account's plan before its user agrees")
+            consentCleared++
+        }
+        h.clock.advance(3600.seconds)
+        h.server.reply("""{"error":"refresh_token_invalidated"}""", status = 400)
+        assertEquals(ChatGptConnection.Expired(EMAIL), h.account.refresh())
+        assertEquals(ChatGptResult.Done(welcome = false), h.signIn(access = "access-2", refresh = "refresh-2"))
+        assertEquals(0, consentCleared)
+
+        h.clock.advance(3600.seconds)
+        h.server.reply("""{"error":"refresh_token_invalidated"}""", status = 400)
+        assertEquals(ChatGptConnection.Expired(EMAIL), h.account.refresh())
+        val signIn = h.account.beginSignIn(REDIRECT)
+        val nonce = Url(signIn.authorizationUrl).parameters["nonce"]
+        h.server.reply(h.tokens("access-3", "refresh-3", nonce = nonce, subject = "user-2", email = OTHER, client = OTHER_CLIENT))
+        h.server.reply(ChatGptHarness.MODELS)
+        assertEquals(ChatGptResult.Done(), h.account.finishSignIn("$REDIRECT?code=code-3&state=${signIn.state}&client_id=$OTHER_CLIENT"))
+        assertEquals(1, consentCleared)
+        assertTrue(h.account.observe().value.let { it is ChatGptConnection.SignedIn && it.account == OTHER })
+        assertTrue(OTHER_CLIENT in h.held()["registration"]!! && "user-2" in h.held()["registration"]!!)
+        assertEquals(listOf(false, false, true), h.logger.fieldsOf("chatgpt.signin").map { it["accountChanged"] })
     }
 
     @Test
@@ -95,6 +132,12 @@ class ChatGptAccountTest {
         assertEquals(
             ChatGptResult.Failed(CoreMessage.SIGN_IN_CANCELLED.code()),
             h.account.finishSignIn("$REDIRECT?error=access_denied&state=${signIn.state}"),
+        )
+        val again = h.account.beginSignIn(REDIRECT)
+        assertEquals(
+            ChatGptResult.Failed(CoreMessage.PROVIDER_ERROR.code(detail = "no client id")),
+            h.account.finishSignIn("$REDIRECT?code=x&state=${again.state}"),
+            "every sign-in is a new registration, which must learn its client id",
         )
         assertTrue(h.server.requests.isEmpty())
         assertEquals(setOf("host"), h.held().keys)
@@ -111,7 +154,8 @@ class ChatGptAccountTest {
             ChatGptResult.Failed(CoreMessage.CHATGPT_PLAN_REQUIRED.code()),
             h.account.finishSignIn("$REDIRECT?code=c&state=${signIn.state}&client_id=$CLIENT"),
         )
-        assertEquals(setOf("host", "registration"), h.held().keys, "the client id is kept, so a retry does not register again")
+        assertEquals(setOf("host"), h.held().keys, "the next sign-in registers afresh anyway")
+        assertEquals(ChatGptConnection.SignedOut, h.account.observe().value)
         assertEquals("refresh-1", form(h.server.requests.last().text)["token"], "the tokens it cannot use are revoked")
     }
 

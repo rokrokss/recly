@@ -368,12 +368,12 @@
     <string name="chatgpt_title">ChatGPT</string>
     <string name="chatgpt_use_plan">استخدم خطة ChatGPT الخاصة بك</string>
     <string name="chatgpt_use_plan_note">لخّص التسجيلات بالخطة التي لديك بالفعل. لا تتقاضى Recly أي رسوم مقابل ذلك.</string>
-    <string name="chatgpt_continue">المتابعة باستخدام ChatGPT</string>
+    <string name="chatgpt_continue">تسجيل الدخول باستخدام ChatGPT</string>
     <string name="chatgpt_using_plan">يتم استخدام خطة ChatGPT الخاصة بك</string>
     <string name="chatgpt_sign_out">تسجيل الخروج</string>
     <string name="chatgpt_model">النموذج</string>
     <string name="chatgpt_manage_usage">إدارة الاستخدام</string>
-    <string name="chatgpt_expired">أنهت OpenAI تسجيل الدخول هذا. لتسجيل الدخول مرة أخرى، اختر المتابعة باستخدام ChatGPT.</string>
+    <string name="chatgpt_expired">أنهت OpenAI تسجيل الدخول هذا. سجّل الدخول باستخدام ChatGPT مرة أخرى.</string>
     <string name="chatgpt_finish_in_browser">أكمل تسجيل الدخول في متصفحك</string>
     <string name="chatgpt_sign_in_failed">تعذّر تسجيل الدخول إلى ChatGPT</string>
     <string name="chatgpt_revoke_unconfirmed">تم تسجيل الخروج على هذا الجهاز، لكن OpenAI لم تؤكد ذلك. يمكنك إزالة Recly من إعدادات ChatGPT.</string>

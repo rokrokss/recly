@@ -276,8 +276,7 @@ fun main(args: Array<String>) {
                 strings = strings,
                 theme = themed,
                 onContinue = { model.answerOrganizeConsent(true) },
-                onSignOut = { model.answerOrganizeConsent(false) },
-                onDismiss = { model.answerOrganizeConsent(null) },
+                onLater = { model.answerOrganizeConsent(false) },
             )
         }
 

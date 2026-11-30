@@ -460,12 +460,12 @@
     <string name="chatgpt_title">ChatGPT</string>
     <string name="chatgpt_use_plan">Use your ChatGPT plan</string>
     <string name="chatgpt_use_plan_note">Summarize recordings with the plan you already have. Recly charges nothing for it.</string>
-    <string name="chatgpt_continue">Continue with ChatGPT</string>
+    <string name="chatgpt_continue">Sign in with ChatGPT</string>
     <string name="chatgpt_using_plan">Using your ChatGPT plan</string>
     <string name="chatgpt_sign_out">Sign out</string>
     <string name="chatgpt_model">Model</string>
     <string name="chatgpt_manage_usage">Manage usage</string>
-    <string name="chatgpt_expired">OpenAI ended this sign-in. Continue with ChatGPT to sign in again.</string>
+    <string name="chatgpt_expired">OpenAI ended this sign-in. Sign in with ChatGPT again.</string>
     <string name="chatgpt_finish_in_browser">Finish signing in in your browser</string>
     <string name="chatgpt_sign_in_failed">Could not sign in to ChatGPT</string>
     <string name="chatgpt_revoke_unconfirmed">Signed out on this device, but OpenAI did not confirm it. You can remove Recly in ChatGPT settings.</string>

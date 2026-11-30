@@ -189,14 +189,13 @@ final class OrganizeConsentTests: XCTestCase {
         let agreed = await OrganizeConsent.apply(
             .agree,
             consent: { calls.append("consent") },
-            allowDestination: { calls.append("grant") },
-            signOut: { calls.append("signOut") }
+            allowDestination: { calls.append("grant") }
         )
         XCTAssertTrue(agreed)
         XCTAssertEqual(calls, ["consent", "grant"])
 
         calls = []
-        await OrganizeConsent.apply(.agree, consent: { calls.append("consent") }, allowDestination: nil, signOut: { calls.append("signOut") })
+        await OrganizeConsent.apply(.agree, consent: { calls.append("consent") }, allowDestination: nil)
         XCTAssertEqual(calls, ["consent"], "the Mac has no destination to allow")
     }
 
@@ -265,16 +264,16 @@ final class OrganizeConsentTests: XCTestCase {
         XCTFail("condition not met")
     }
 
-    func testSignOutOnlySignsOut() async {
+    /// Not now — or a tap outside the sheet — agrees to nothing and allows nothing: the next start asks again.
+    func testNotNowAnswersNothing() async {
         var calls: [String] = []
         let answered = await OrganizeConsent.apply(
-            .signOut,
+            .later,
             consent: { calls.append("consent") },
-            allowDestination: { calls.append("grant") },
-            signOut: { calls.append("signOut") }
+            allowDestination: { calls.append("grant") }
         )
         XCTAssertTrue(answered)
-        XCTAssertEqual(calls, ["signOut"])
+        XCTAssertEqual(calls, [])
     }
 
     /// An agreement that could not be written allows nothing either: the core asks again at the next start.
@@ -284,8 +283,7 @@ final class OrganizeConsentTests: XCTestCase {
         let agreed = await OrganizeConsent.apply(
             .agree,
             consent: { throw Refused() },
-            allowDestination: { calls.append("grant") },
-            signOut: { calls.append("signOut") }
+            allowDestination: { calls.append("grant") }
         )
         XCTAssertFalse(agreed)
         XCTAssertEqual(calls, [])

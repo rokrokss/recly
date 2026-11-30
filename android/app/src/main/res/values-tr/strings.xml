@@ -368,12 +368,12 @@
     <string name="chatgpt_title">ChatGPT</string>
     <string name="chatgpt_use_plan">ChatGPT planınızı kullanın</string>
     <string name="chatgpt_use_plan_note">Kayıtları zaten sahip olduğunuz planla özetleyin. Recly bunun için ücret almaz.</string>
-    <string name="chatgpt_continue">ChatGPT ile devam et</string>
+    <string name="chatgpt_continue">ChatGPT ile oturum aç</string>
     <string name="chatgpt_using_plan">ChatGPT planınız kullanılıyor</string>
     <string name="chatgpt_sign_out">Oturumu kapat</string>
     <string name="chatgpt_model">Model</string>
     <string name="chatgpt_manage_usage">Kullanımı yönet</string>
-    <string name="chatgpt_expired">OpenAI bu oturumu sonlandırdı. Yeniden oturum açmak için ChatGPT ile devam et seçeneğini kullanın.</string>
+    <string name="chatgpt_expired">OpenAI bu oturumu sonlandırdı. ChatGPT ile yeniden oturum açın.</string>
     <string name="chatgpt_finish_in_browser">Oturum açmayı tarayıcınızda tamamlayın</string>
     <string name="chatgpt_sign_in_failed">ChatGPT’de oturum açılamadı</string>
     <string name="chatgpt_revoke_unconfirmed">Bu cihazda oturum kapatıldı ancak OpenAI bunu onaylamadı. Recly’yi ChatGPT ayarlarından kaldırabilirsiniz.</string>

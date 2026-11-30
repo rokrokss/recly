@@ -59,7 +59,7 @@ public struct ChatGptSection: View {
         case .expired(let expired):
             SectionRow(
                 title: expired.account,
-                subtitle: loc("OpenAI ended this sign-in. Continue with ChatGPT to sign in again."),
+                subtitle: loc("OpenAI ended this sign-in. Sign in with ChatGPT again."),
                 subtitleColor: BadgeTone.warning.ink(blueprint.palette)
             ) { continueButton }
         case .signedOut, .unavailable:
@@ -72,7 +72,7 @@ public struct ChatGptSection: View {
 
     /// docs/09 screen principle 5: the sign-in's progress is the button's own, in its place.
     private var continueButton: some View {
-        ProcessingButton(loc("Continue with ChatGPT"), state: model.signInState) {
+        ProcessingButton(loc("Sign in with ChatGPT"), state: model.signInState) {
             onSignIn?()
             model.signIn()
         }
@@ -175,7 +175,7 @@ private struct ChatGptWelcomeHost: View {
             Color.clear.blueprintDialog(isPresented: Binding(
                 get: { shown && (model.organizeConsent || model.welcome) },
                 set: { if !$0 { model.organizeConsent = false; model.welcome = false } }
-            )) {
+            ), onDismiss: dismiss) {
                 // One sheet: the consent, then the welcome in its place.
                 if model.organizeConsent {
                     consent
@@ -189,6 +189,15 @@ private struct ChatGptWelcomeHost: View {
     private var consent: some View {
         OrganizeConsentDialog(permission: model.organizePermission) { answer in
             Task { await model.answerOrganizeConsent(answer) }
+        }
+    }
+
+    /// The iPhone's tap outside the sheet: the consent's `Not now`, or the welcome's `Got it` (docs/08 "Organizing").
+    private func dismiss() {
+        if model.organizeConsent {
+            Task { await model.answerOrganizeConsent(.later) }
+        } else {
+            model.welcome = false
         }
     }
 }

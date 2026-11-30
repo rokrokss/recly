@@ -368,12 +368,12 @@
     <string name="chatgpt_title">ChatGPT</string>
     <string name="chatgpt_use_plan">Usa tu plan de ChatGPT</string>
     <string name="chatgpt_use_plan_note">Resume grabaciones con el plan que ya tienes. Recly no cobra nada por ello.</string>
-    <string name="chatgpt_continue">Continuar con ChatGPT</string>
+    <string name="chatgpt_continue">Iniciar sesión con ChatGPT</string>
     <string name="chatgpt_using_plan">Usando tu plan de ChatGPT</string>
     <string name="chatgpt_sign_out">Cerrar sesión</string>
     <string name="chatgpt_model">Modelo</string>
     <string name="chatgpt_manage_usage">Gestionar el uso</string>
-    <string name="chatgpt_expired">OpenAI finalizó este inicio de sesión. Para volver a iniciar sesión, toca Continuar con ChatGPT.</string>
+    <string name="chatgpt_expired">OpenAI finalizó este inicio de sesión. Vuelve a iniciar sesión con ChatGPT.</string>
     <string name="chatgpt_finish_in_browser">Termina de iniciar sesión en tu navegador</string>
     <string name="chatgpt_sign_in_failed">No se pudo iniciar sesión en ChatGPT</string>
     <string name="chatgpt_revoke_unconfirmed">Se cerró la sesión en este dispositivo, pero OpenAI no lo confirmó. Puedes quitar Recly en los ajustes de ChatGPT.</string>
