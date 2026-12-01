@@ -37,9 +37,14 @@ func (h Home) Config() string       { return filepath.Join(h.Dir, "config.json")
 func (h Home) State() string        { return filepath.Join(h.Dir, "state.json") }
 func (h Home) GoogleClient() string { return filepath.Join(h.Dir, "google-client.json") }
 func (h Home) GoogleToken() string  { return filepath.Join(h.Dir, "google-token.json") }
-func (h Home) TunnelKey() string    { return filepath.Join(h.Dir, "tunnel-key") }
-func (h Home) AdminSocket() string  { return filepath.Join(h.Dir, "admin.sock") }
-func (h Home) Logs() string         { return filepath.Join(h.Dir, "logs") }
+
+// GoogleAgentClient and GoogleAgentToken are the second Google sign-in, the one the agent's reads
+// go through: Google asks an AI agent to use a client of its own, marked as one (docs/recly.md §15 §9).
+func (h Home) GoogleAgentClient() string { return filepath.Join(h.Dir, "google-agent-client.json") }
+func (h Home) GoogleAgentToken() string  { return filepath.Join(h.Dir, "google-agent-token.json") }
+func (h Home) TunnelKey() string         { return filepath.Join(h.Dir, "tunnel-key") }
+func (h Home) AdminSocket() string       { return filepath.Join(h.Dir, "admin.sock") }
+func (h Home) Logs() string              { return filepath.Join(h.Dir, "logs") }
 
 // Ensure creates the home directory, readable only by its owner.
 func (h Home) Ensure() error {
@@ -52,8 +57,8 @@ func (h Home) Ensure() error {
 // Config is config.json.
 type Config struct {
 	TunnelID string `json:"tunnelId,omitempty"`
-	// GoogleClient is "recly" (Recly's own desktop client, compiled in) or "file" (a client from
-	// the user's own Google Cloud project, google-client.json).
+	// GoogleClient is "recly" (Recly's own desktop clients, compiled in) or "file" (clients from
+	// the user's own Google Cloud project, google-client.json and google-agent-client.json).
 	GoogleClient  string   `json:"googleClient,omitempty"`
 	PollSeconds   int      `json:"pollSeconds,omitempty"`
 	CallbackHosts []string `json:"callbackHosts,omitempty"`

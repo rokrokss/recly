@@ -282,8 +282,10 @@ bare binary: a downloaded binary double-clicked in the Finder fails Gatekeeper h
 and notarized, and what an installer puts in place is not quarantined. Each archive carries `LICENSE`,
 `LICENSE-EXCEPTIONS.md` and `THIRD-PARTY-NOTICES.txt`, the licence and NOTICE files of every linked
 Go module (`events/scripts/notices.sh`). Recly's
-desktop OAuth client is compiled in from `local.properties`, as for the Windows app; the script
-stops without it, and when `events/` has uncommitted changes. The build flags live in
+desktop OAuth client is compiled in from `local.properties`, as for the Windows app, and so is its
+desktop client for AI agents (`google.agentClientId` and `google.agentClientSecret`, a desktop client in
+the same Google Cloud project created with "Use this client for an AI-powered agent" checked), which the
+read tools sign in with; the script stops without either, and when `events/` has uncommitted changes. The build flags live in
 `events/scripts/build.sh`, which `make events` uses too. `UPLOAD=1` also creates a draft
 pre-release that does not become "Latest"; publishing it creates the tag. CI
 (`.github/workflows/events.yml`) tests `events/` on Linux, macOS and Windows.

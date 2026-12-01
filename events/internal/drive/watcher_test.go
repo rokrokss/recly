@@ -14,21 +14,20 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/rokrokss/recly/events/internal/state"
 )
 
-// fakeDrive serves the Drive endpoints recly-events uses from in-memory data: the changes feed,
-// file metadata, queries (see matches), paging, and content (`alt=media`).
+// fakeDrive serves the Drive endpoints the watcher uses from in-memory data: the changes feed,
+// file metadata, queries (see matches) and paging.
 type fakeDrive struct {
-	mu          sync.Mutex
-	start       string
-	pages       map[string]ChangePage
-	files       map[string]File
-	content     map[string]string
-	failGet     bool
-	failContent int
-	listCalls   []string
+	mu        sync.Mutex
+	start     string
+	pages     map[string]ChangePage
+	files     map[string]File
+	failGet   bool
+	listCalls []string
 }
 
 // matches evaluates the part of the Drive query language recly-events writes — terms joined by
@@ -145,17 +144,6 @@ func (d *fakeDrive) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			res["files"], res["nextPageToken"] = out[from:from+size], strconv.Itoa(from+size)
 		}
 		_ = json.NewEncoder(w).Encode(res)
-	case strings.HasPrefix(r.URL.Path, "/files/") && r.URL.Query().Get("alt") == "media":
-		if d.failContent != 0 {
-			http.Error(w, `{"error":{"errors":[{"reason":"insufficientPermissions"}],"message":"Request had insufficient authentication scopes."}}`, d.failContent)
-			return
-		}
-		c, ok := d.content[strings.TrimPrefix(r.URL.Path, "/files/")]
-		if !ok {
-			http.NotFound(w, r)
-			return
-		}
-		_, _ = io.WriteString(w, c)
 	case strings.HasPrefix(r.URL.Path, "/files/"):
 		if d.failGet {
 			http.Error(w, `{"error":"backend"}`, http.StatusServiceUnavailable)
@@ -352,6 +340,35 @@ func TestTranscriptEditedBeforeFirstSeenIsAnnounced(t *testing.T) {
 	if err := w.Poll(context.Background()); err != nil || len(*got) != 1 {
 		t.Fatalf("second edit: %v %d", err, len(*got))
 	}
+}
+
+// What Drive told about a file is kept 30 days at most: a Seen entry goes after state.SeenKeep, and
+// an edit of a transcript made before then, no longer remembered, is not announced again.
+func TestSeenEntriesAreForgottenAfter30Days(t *testing.T) {
+	w, fd, got, store := setup(t)
+	_ = w.Poll(context.Background())
+	old := time.Now().Add(-state.SeenKeep - time.Hour)
+	_ = store.Update(func(s *state.State) error {
+		s.Drive.Seen["gone"], s.Drive.SeenAt["gone"] = "v", old
+		s.Drive.Seen["kept"], s.Drive.SeenAt["kept"] = "v", time.Now()
+		s.Drive.Seen["unstamped"] = "v" // written before times were kept
+		return nil
+	})
+	edited := txt
+	edited.MD5, edited.AppProperties = "edit1", map[string]string{"reclyTranscript": "edited"}
+	edited.Created = old.UTC().Format(time.RFC3339)
+	fd.pages["t1"] = ChangePage{NewStartPageToken: "t2", Changes: []Change{{FileID: "txt1", File: &edited}}}
+	if err := w.Poll(context.Background()); err != nil || len(*got) != 0 {
+		t.Fatalf("old edit: %v %d", err, len(*got))
+	}
+	store.View(func(s *state.State) {
+		_, gone := s.Drive.Seen["gone"]
+		_, kept := s.Drive.Seen["kept"]
+		at, stamped := s.Drive.SeenAt["unstamped"]
+		if gone || !kept || !stamped || time.Since(at) > time.Minute || s.Drive.Seen["txt1"] != "edit1" {
+			t.Fatalf("seen = %v at %v", s.Drive.Seen, s.Drive.SeenAt)
+		}
+	})
 }
 
 func TestAnnouncesImportedRecordings(t *testing.T) {

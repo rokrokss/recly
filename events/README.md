@@ -13,7 +13,8 @@ write meeting minutes.
   [OpenAI Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels), so it
   needs no public address, and each event goes to ChatGPT signed.
 - Your agent then reads the transcript with recly-events' `get_transcript`, through the same tunnel:
-  ChatGPT needs no Google Drive app.
+  ChatGPT needs no Google Drive app. recly-events reads it through Google's Drive MCP server, which
+  Google asks of every tool an AI agent drives, with a second Google sign-in of its own.
 
 It is optional and separate from the Recly apps, which do not include or run it: you run it yourself,
 on any computer. It listens on no network port. Every connection it makes goes out, to
@@ -94,11 +95,12 @@ make events          # → events/bin/recly-events
 
 The module needs Go 1.27; an older `go` (1.21 or later) downloads that toolchain by itself.
 
-`make events` compiles in Recly's Google sign-in only when it finds Recly's desktop OAuth client in
+`make events` compiles in Recly's Google sign-in only when it finds Recly's two desktop OAuth clients in
 `local.properties` (`google.desktopClientId` and `google.desktopClientSecret`, the values the
-Windows app is built with) or in `REC_GOOGLE_DESKTOP_CLIENT_ID` and
-`REC_GOOGLE_DESKTOP_CLIENT_SECRET`, which only Recly's maintainers have. Without them the build
-works, but `init --google` stops with "this build has no Recly Google client"; use
+Windows app is built with, and `google.agentClientId` and `google.agentClientSecret`, the client
+for the agent's reads) or in `REC_GOOGLE_DESKTOP_CLIENT_ID`, `REC_GOOGLE_DESKTOP_CLIENT_SECRET`,
+`REC_GOOGLE_AGENT_CLIENT_ID` and `REC_GOOGLE_AGENT_CLIENT_SECRET`, which only Recly's maintainers have.
+Without them the build works, but `init --google` stops with "this build has no Recly Google clients"; use
 [a client of your own](#using-a-google-client-of-your-own) instead.
 
 ### 2. Create an OpenAI tunnel and its key
@@ -121,12 +123,14 @@ Keep the key out of chats and documents. `init` asks for it with hidden input.
 recly-events init --google --tunnel-id tunnel_…
 ```
 
-1. Your browser opens Google's sign-in. Sign in with the account Recly uploads to and allow Recly to
-   see the Drive files it created. This is the same permission the Recly apps ask for.
+1. Your browser opens Google's sign-in twice. Each time, sign in with the account Recly uploads to
+   and allow Recly to see the Drive files it created, the same permission the Recly apps ask for.
+   The first is for watching Drive; the second for your agent's reads, which Google asks to go
+   through a sign-in of their own.
 2. Paste the key when asked. To read it from a file instead, add `--tunnel-key-file FILE`, or pipe it
    in with `--tunnel-key-stdin`.
-3. `init` then checks both: `Google Drive: connected` and, about 30 seconds later,
-   `Tunnel: ready tunnel_…`.
+3. `init` then checks all three: `Google Drive: connected`, `Agent reads: connected` and, about
+   30 seconds later, `Tunnel: ready tunnel_…`.
 
 On a computer without a browser, such as a server you reach over SSH, `init` prints Google's sign-in
 address instead. Open it in a browser on any computer and sign in. That browser then goes to an
@@ -225,9 +229,10 @@ elsewhere.
 | File | What it holds |
 |---|---|
 | `config.json` | settings (below) |
-| `google-token.json` | the Google sign-in (`google-client.json` too, with a client of your own) |
+| `google-token.json` | the Google sign-in for watching Drive (`google-client.json` too, with a client of your own) |
+| `google-agent-token.json` | the Google sign-in for the agent's reads (`google-agent-client.json` too, with a client of your own) |
 | `tunnel-key` | the OpenAI tunnel key |
-| `state.json` | the Drive position, subscriptions, the event inbox, the delivery queue, and when the agent last called `get_pending_events`, `get_transcript` and `acknowledge_events` |
+| `state.json` | the Drive position, the transcript versions announced in the last 30 days, subscriptions, the event inbox, the delivery queue, and when the agent last called `get_pending_events`, `get_transcript` and `acknowledge_events` |
 | `logs/serve.log` | the server log under the macOS service; on Linux, `journalctl --user -u recly-events` |
 
 `config.json` takes:
@@ -251,8 +256,8 @@ Restart after changing it: `launchctl kickstart -k gui/$(id -u)/dev.recly.events
   which is not announced.
 - **No edits.** Changing a transcript's text or a speaker's name in a Recly app rewrites it with the
   mark `reclyTranscript=edited` in its appProperties; that version is not announced when an earlier
-  version of the transcript was seen, and a transcript edited before recly-events first saw it is
-  announced once. Only Recly's own Google client sees the mark: with [a client of your own](#using-a-google-client-of-your-own),
+  version of the transcript was seen or the transcript is older than 30 days, and a transcript edited
+  before recly-events first saw it is announced once. Only Recly's own Google client sees the mark: with [a client of your own](#using-a-google-client-of-your-own),
   an edit is announced like a new transcription.
 - **Every subscription gets every event.** A delivery that fails is retried with growing waits for
   up to 24 hours; an answer of 410 ends that subscription. The inbox keeps unacknowledged events
@@ -328,14 +333,19 @@ gives the `recording` name as the `recordingId`, which `get_transcript` takes as
 - Every answer is the JSON once, as the text of one text content block, without
   `structuredContent`. MCP 2026-07-28 asks for structured content only with an `outputSchema`, which
   no tool declares, and both together doubled every answer.
-- `list_recordings` downloads each listed recording's `{recording}.meta.json`; `get_transcript`
-  downloads that and `{recording}.transcript.json`, or `.transcript.txt` when there is no JSON;
-  `get_summary` the meta, `{recording}.notes.json` and `{recording}.memo.json`, and the
-  `.transcript.json` too when a to-do's owner needs the speaker's name.
+- The tools read Drive through Google's Drive MCP server, whose daily limit — 5,000 calls a Google
+  Cloud project, failed ones too — everyone signed in with Recly's clients shares. So they read what
+  a search already gives: a recording's `recordingId` is its base name (`20261106T060112Z_desktop_01M6QQ4S`),
+  and `durationSec` is null. `list_recordings` downloads nothing; `get_transcript` downloads
+  `{recording}.transcript.json`, or `.transcript.txt` when there is no JSON, in two or three calls by base
+  name; `get_summary` `{recording}.notes.json` and `{recording}.memo.json`, and the
+  `.transcript.json` too when a to-do's owner needs the speaker's name. A full recordingId is still
+  taken. Past the limit a tool says so; [a client of your own](#using-a-google-client-of-your-own) has
+  its own project's limit.
 - **Not on this server:** `search_recordings` and `get_audio_files`, which the
   [local server](#local-mcp-server) has. Searching inside the files would download every recording's
-  transcript, summary and notes for each query, on the Drive API quota everyone signed in with Recly's
-  client shares. Drive's own `fullText` search matches whole tokens only, so it misses part of a
+  transcript, summary and notes for each query, on the Drive MCP limit everyone signed in with Recly's
+  clients shares. Drive's own `fullText` search matches whole tokens only, so it misses part of a
   word, such as a Korean word with its particle. recly-events never downloads audio, and a Drive
   recording has no path on this computer.
 
@@ -387,8 +397,10 @@ Start with `recly-events status`, then the log. The log names below are what to 
 | After an upgrade the agent does not see a new tool or argument | ChatGPT keeps the tool list it read when you created the app. Ask the agent to unsubscribe from `recording.transcribed`, refresh the app in ChatGPT (Plugins → `Recly Events`), then send the prompt from [step 6](#6-subscribe-your-agent) in a new chat. `status` should show one subscription. |
 | No event for a recording | Was it stored in Google Drive, made after the first start, and transcribed with speech in it? `status` shows when Drive was last polled. |
 | `drive.poll.failed` with `invalid_grant` | Google ended the sign-in. Disconnecting Google Drive in any Recly app does this, because recly-events uses the same Recly sign-in. Run `recly-events init --google` again. |
+| `serve`: "google token: … google-agent-token.json" | The sign-in for the agent's reads, added in this version, is missing. Run `recly-events init --google` (or with your own clients, `--google-client FILE --google-agent-client FILE`) again. |
+| A tool: "Google's daily limit on reading Drive for agents is used up" | Everyone signed in with Recly's clients shares one daily limit. Try again the next day, or use [clients of your own](#using-a-google-client-of-your-own). |
 | `status`: "the subscription ended" | The agent unsubscribed, or ChatGPT turned a delivery away with 410. Subscriptions never expire on this side, so only the agent can start again: ask it to subscribe to `recording.transcribed` again. Events from the meantime wait in the inbox. |
-| `get_transcript`: "Google did not allow reading the file" | With a client of your own, the sign-in predates `drive.readonly`. Run `recly-events init --google-client FILE` again. |
+| A tool: "Google did not allow reading Drive for the agent" | The agent's sign-in was refused. Run `recly-events init` again with the same Google options. |
 | `delivery.retry` / `delivery.abandoned` | ChatGPT did not accept the event. It is retried for 24 hours and stays in the inbox for the agent's next run. |
 
 recly-events never signs out of Google itself, and you should not remove Recly at
@@ -412,29 +424,28 @@ disconnects every Recly app on every device as well.
 
 ## Using a Google client of your own
 
-If you build recly-events without Recly's sign-in, create a desktop OAuth client in your own Google Cloud project
-and pass its JSON file:
+If you build recly-events without Recly's sign-in, create two desktop OAuth clients in your own Google
+Cloud project — the second with **Use this client for an AI-powered agent** checked — and pass their JSON files:
 
 ```sh
-recly-events init --google-client ~/Downloads/client_secret_….json --tunnel-id tunnel_…
+recly-events init --google-client ~/Downloads/client_secret_A.json --google-agent-client ~/Downloads/client_secret_B.json --tunnel-id tunnel_…
 ```
 
-- Enable the Google Drive API in that project.
+- Enable the Google Drive API and the Google Drive MCP API in that project.
 - **Publish the OAuth app to production** (Google Auth Platform → Audience). While it is in testing,
   Google ends the sign-in after 7 days and events stop.
 - At sign-in Google warns that the app is not verified: it is yours, so choose Advanced → Go to
-  (your app). It asks to see every file in your Drive, read-only (`drive.readonly`), because only
-  Recly's own client sees the files Recly created, and `get_transcript` has to read them.
-  recly-events reads nothing but Recly's recordings and transcripts. A sign-in made before this
-  version has `drive.metadata.readonly`, which cannot read a transcript: run `init --google-client`
-  again.
+  (your app), both times. It asks to see every file in your Drive, read-only (`drive.readonly`), because only
+  Recly's own clients see the files Recly created, and `get_transcript` has to read them.
+  recly-events reads nothing but Recly's recordings and transcripts.
+- The agent's reads count against your project's Drive MCP limit, not Recly's.
 
 ## Privacy
 
 What it reads, where it sends what, and what it stores: the privacy policy, §3
 ["recly-events, an optional program you run yourself"](../docs/policy/privacy-policy.md#recly-events-an-optional-program-you-run-yourself),
 and `docs/recly.md` §15 "§9 recly-events — an optional server the user runs". In short: Drive
-metadata from Google, and a recording's meta, transcript, summary and notes when your agent asks;
+metadata from Google, and a recording's transcript, summary and notes when your agent asks;
 events and those answers to your own ChatGPT account through OpenAI; nothing to the Recly
 developer. The local MCP server makes no connection at all.
 
@@ -446,8 +457,8 @@ TAG=events-vX.Y.Z make events-release            # archives in events/dist/X.Y.Z
 TAG=events-vX.Y.Z UPLOAD=1 make events-release   # and a draft GitHub release
 ```
 
-`events-release` runs [`scripts/release.sh`](scripts/release.sh) on a Mac with Recly's desktop
-OAuth client in `local.properties`, a Developer ID Application certificate and a notarytool
+`events-release` runs [`scripts/release.sh`](scripts/release.sh) on a Mac with Recly's two desktop
+OAuth clients in `local.properties`, a Developer ID Application certificate and a notarytool
 keychain profile (`NOTARY_PROFILE`, default `recly`). CI (`.github/workflows/events.yml`) runs the
 tests on Linux, macOS and Windows.
 
@@ -455,7 +466,7 @@ tests on Linux, macOS and Windows.
 |---|---|
 | `cmd/recly-events` | the commands; `serve` wires the parts together and answers `status` and `test` on a Unix socket in the home directory |
 | `internal/app` | the home directory, `config.json`, the launchd and systemd service |
-| `internal/drive` | Google sign-in (loopback, PKCE), the Drive calls, the change watcher |
+| `internal/drive` | Google sign-in (loopback, PKCE), the change watcher on the Drive API, the read tools' source on Drive MCP |
 | `internal/webhook` | subscriptions, Standard Webhooks signing, the callback guard, delivery and the inbox |
 | `internal/library` | recordings and transcripts for the read tools: rendering, paging, the untrusted markers, and the folder source |
 | `internal/mcpserver` | the MCP `2026-07-28` handler and the tunnel; the local server on the go-sdk |

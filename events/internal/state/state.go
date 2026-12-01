@@ -48,6 +48,39 @@ type Drive struct {
 	// Seen maps a transcript file ID to the content version already announced, so a change
 	// that touches only metadata does not announce the same transcript twice.
 	Seen map[string]string `json:"seen"`
+	// SeenAt is when each Seen entry was written. Prune drops an entry after SeenKeep.
+	SeenAt map[string]time.Time `json:"seenAt,omitempty"`
+}
+
+// SeenKeep is how long a Seen entry is kept: Google's Workspace AI Tools terms let what Google
+// tells about a file be kept 30 days at most (https://workspace.google.com/terms/ai-tools, last
+// modified 2026-11-24, read 2026-12-01; docs/recly.md §15 §9).
+const SeenKeep = 30 * 24 * time.Hour
+
+// Note records that version of the transcript file id was seen at now.
+func (d *Drive) Note(id, version string, now time.Time) {
+	d.Seen[id] = version
+	d.SeenAt[id] = now
+}
+
+// Prune drops the Seen entries older than SeenKeep. An entry without a time, written before
+// times were kept, starts its 30 days now.
+func (d *Drive) Prune(now time.Time) {
+	for id := range d.Seen {
+		at, ok := d.SeenAt[id]
+		switch {
+		case !ok:
+			d.SeenAt[id] = now
+		case now.Sub(at) > SeenKeep:
+			delete(d.Seen, id)
+			delete(d.SeenAt, id)
+		}
+	}
+	for id := range d.SeenAt {
+		if _, ok := d.Seen[id]; !ok {
+			delete(d.SeenAt, id)
+		}
+	}
 }
 
 // Subscription is one events/subscribe from ChatGPT.
@@ -122,6 +155,9 @@ func Read(path string) (*State, error) {
 	}
 	if st.Drive.Seen == nil {
 		st.Drive.Seen = map[string]string{}
+	}
+	if st.Drive.SeenAt == nil {
+		st.Drive.SeenAt = map[string]time.Time{}
 	}
 	return st, nil
 }

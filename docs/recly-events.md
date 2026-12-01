@@ -92,12 +92,14 @@ This key is the tunnel key. Paste it only into `recly-events init`.
 recly-events init --google --tunnel-id tunnel_…
 ```
 
-1. Browser: sign in with the Google account Recly uploads to, and allow.
+1. Browser, twice: sign in with the Google account Recly uploads to, and allow. The first sign-in
+   watches Drive; the second is for your agent's reads, which Google asks to keep apart.
 2. Paste the tunnel key when asked. The input is hidden.
-3. Done when it prints these two lines, the tunnel about 30 seconds later:
+3. Done when it prints these three lines, the tunnel about 30 seconds later:
 
 ```text
 Google Drive:  connected
+Agent reads:   connected
 Tunnel:        ready tunnel_…
 ```
 
@@ -107,7 +109,7 @@ Tunnel:        ready tunnel_…
 recly-events init --google --no-browser --tunnel-id tunnel_…
 ```
 
-Open the address it prints in a browser on any computer and sign in. The browser ends on an
+Open each address it prints in a browser on any computer and sign in. The browser ends on an
 `http://127.0.0.1:…` page that does not load: copy that whole address and paste it into `init`.
 Linux without a desktop does this without `--no-browser`.
 
@@ -243,6 +245,8 @@ Start with `recly-events status`, then the log.
 | ChatGPT lists no tunnel | The tunnel is not linked to your ChatGPT workspace, is less than 30 seconds old, or belongs to another organization. Edit it in OpenAI Platform. |
 | ChatGPT cannot create the app | recly-events is not running, or `status` does not show `Tunnel: … ready` yet. |
 | `drive.poll.failed` with `invalid_grant` in the log | Google ended the sign-in, for example because Google Drive was disconnected in a Recly app: they share the sign-in. Run `recly-events init --google`. |
+| `serve`: "google token: … google-agent-token.json" | The second sign-in, for the agent's reads, is missing after an upgrade. Run `recly-events init --google`. |
+| The agent: "Google's daily limit on reading Drive for agents is used up" | Everyone using Recly's sign-in shares one daily limit. Try again the next day. |
 | `status`: "the subscription ended" | Ask your agent to subscribe again. Events from the meantime wait for it. |
 | Delivered, but the agent wrote nothing | `status` → `Agent called:` shows when it last called `get_pending_events`, `get_transcript` and `acknowledge_events`. Older than the delivery, or `never`: ask the agent to call `get_pending_events`. |
 | Each recording handled twice | `status` shows two subscriptions. Ask the agent to unsubscribe from `recording.transcribed`, then send the [step 6](#6-tell-your-agent-once) prompt once. |

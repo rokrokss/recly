@@ -45,13 +45,18 @@ var version = "dev"
 
 // Recly's desktop OAuth client, the Windows app's, set at build time (`make events` reads it from
 // local.properties). Google treats a desktop client's secret as not secret, but it is
-// per-developer, so it is never committed.
+// per-developer, so it is never committed. The watcher signs in with it.
 var googleClientID, googleClientSecret string
+
+// Recly's desktop OAuth client for AI agents, set the same way: the read tools sign in with it,
+// because Google asks an agent's access to go through its Drive MCP server with a client marked
+// "for an AI-powered agent", apart from an app's own (docs/recly.md §15 §9).
+var googleAgentClientID, googleAgentClientSecret string
 
 const usage = `recly-events — tell your ChatGPT agent when Recly finishes a transcript
 
 Usage:
-  recly-events init [--google | --google-client FILE] [--no-browser] [--tunnel-id ID]
+  recly-events init [--google | --google-client FILE --google-agent-client FILE] [--no-browser] [--tunnel-id ID]
                     [--tunnel-key-file FILE | --tunnel-key-stdin] [--no-check]
   recly-events serve
   recly-events status [--json]
@@ -113,6 +118,7 @@ func cmdInit(ctx context.Context, home app.Home, args []string) error {
 	fs := flag.NewFlagSet("init", flag.ContinueOnError)
 	connectGoogle := fs.Bool("google", false, "connect Google Drive with Recly's sign-in (sees only the files Recly created)")
 	googleClient := fs.String("google-client", "", "connect with a desktop OAuth client JSON from your own Google Cloud project instead")
+	agentClient := fs.String("google-agent-client", "", "with --google-client: a second desktop OAuth client JSON from the same project, marked for an AI agent, for the agent's reads")
 	noBrowser := fs.Bool("no-browser", false, "sign in to Google in a browser on another computer and paste back the address it ends on (the default on Linux without a graphical session)")
 	tunnelID := fs.String("tunnel-id", "", "OpenAI Secure MCP Tunnel ID (tunnel_…)")
 	keyFile := fs.String("tunnel-key-file", "", "file holding the tunnel runtime API key (otherwise you are asked for it)")
@@ -130,40 +136,46 @@ func cmdInit(ctx context.Context, home app.Home, args []string) error {
 	}
 	log := logger(io.Discard)
 
+	if (*googleClient == "") != (*agentClient == "") {
+		return errors.New("--google-client and --google-agent-client go together: Google asks an agent to read Drive with a client of its own")
+	}
 	if *connectGoogle || *googleClient != "" {
 		if *googleClient != "" {
-			b, err := os.ReadFile(*googleClient)
-			if err != nil {
-				return err
-			}
-			if err := app.WriteSecret(home.GoogleClient(), b); err != nil {
-				return err
+			for _, c := range []struct{ from, to string }{{*googleClient, home.GoogleClient()}, {*agentClient, home.GoogleAgentClient()}} {
+				b, err := os.ReadFile(c.from)
+				if err != nil {
+					return err
+				}
+				if err := app.WriteSecret(c.to, b); err != nil {
+					return err
+				}
 			}
 			cfg.GoogleClient = "file"
 		} else {
 			cfg.GoogleClient = "recly"
 		}
-		oc, err := oauthConfig(home, cfg)
-		if err != nil {
-			return err
-		}
-		var tok *oauth2.Token
-		if *noBrowser || !hasBrowser() {
-			tok, err = signInElsewhere(ctx, oc, cfg.GoogleClient == "file")
-		} else {
-			fmt.Println("Opening Google sign-in in your browser. Sign in with the account Recly uploads to.")
-			if cfg.GoogleClient == "file" {
-				fmt.Println("If Google says the app is not verified: Advanced → Go to (your app), then allow it to see your Drive files.")
+		// Two sign-ins: Google asks an AI agent's reads to use a client of their own.
+		for _, step := range []struct {
+			agent bool
+			intro string
+			path  string
+		}{
+			{false, "Sign-in 1 of 2: for watching Google Drive for new transcripts.", home.GoogleToken()},
+			{true, "Sign-in 2 of 2: for your agent's reads of a transcript, which Google asks to go through a separate sign-in.", home.GoogleAgentToken()},
+		} {
+			oc, err := oauthConfig(home, cfg, step.agent)
+			if err != nil {
+				return err
 			}
-			fmt.Println("If no browser opens, stop with Ctrl-C and run init again with --no-browser.")
-			tok, err = drive.Login(ctx, oc, openBrowser)
-		}
-		if err != nil {
-			return err
-		}
-		now := time.Now()
-		if err := drive.SaveToken(home.GoogleToken(), drive.TokenFile{Token: tok, ObtainedAt: now, RefreshedAt: now}, app.WriteSecret); err != nil {
-			return err
+			fmt.Println(step.intro)
+			tok, err := signIn(ctx, oc, cfg.GoogleClient == "file", *noBrowser)
+			if err != nil {
+				return err
+			}
+			now := time.Now()
+			if err := drive.SaveToken(step.path, drive.TokenFile{Token: tok, ObtainedAt: now, RefreshedAt: now}, app.WriteSecret); err != nil {
+				return err
+			}
 		}
 	}
 	if *tunnelID != "" {
@@ -223,6 +235,15 @@ func cmdInit(ctx context.Context, home app.Home, args []string) error {
 		// Google's consent screen has just shown which account it is; no email is read to say it again.
 		fmt.Println("Google Drive:  connected")
 	}
+	if m, err := agentMCP(ctx, home, cfg); err != nil {
+		fmt.Println("Agent reads:   not connected —", err)
+		ok = false
+	} else if err := drive.CheckMCP(ctx, m); err != nil {
+		fmt.Println("Agent reads:   error —", err)
+		ok = false
+	} else {
+		fmt.Println("Agent reads:   connected")
+	}
 	key, keyErr := app.ReadTunnelKey(home)
 	switch {
 	case cfg.TunnelID == "":
@@ -251,6 +272,19 @@ Next:
   3. Ask your dot to subscribe to recording.transcribed, then: recly-events test`)
 	}
 	return nil
+}
+
+// signIn signs in to Google with a browser on this computer, or on another one (signInElsewhere).
+func signIn(ctx context.Context, oc *oauth2.Config, ownClient, noBrowser bool) (*oauth2.Token, error) {
+	if noBrowser || !hasBrowser() {
+		return signInElsewhere(ctx, oc, ownClient)
+	}
+	fmt.Println("Opening Google sign-in in your browser. Sign in with the account Recly uploads to.")
+	if ownClient {
+		fmt.Println("If Google says the app is not verified: Advanced → Go to (your app), then allow it to see your Drive files.")
+	}
+	fmt.Println("If no browser opens, stop with Ctrl-C and run init again with --no-browser.")
+	return drive.Login(ctx, oc, openBrowser)
 }
 
 func askSecret(prompt string) (string, error) {
@@ -366,27 +400,54 @@ func readLine(ctx context.Context) (string, error) {
 	}
 }
 
-// oauthConfig is Recly's compiled-in client, or the user's own from google-client.json.
-func oauthConfig(home app.Home, cfg app.Config) (*oauth2.Config, error) {
+// oauthConfig is Recly's compiled-in client, or the user's own from google-client.json; with
+// agent, the client for the agent's reads.
+func oauthConfig(home app.Home, cfg app.Config, agent bool) (*oauth2.Config, error) {
 	if cfg.GoogleClient == "file" {
+		if agent {
+			return drive.LoadClient(home.GoogleAgentClient())
+		}
 		return drive.LoadClient(home.GoogleClient())
 	}
-	if googleClientID == "" || googleClientSecret == "" {
-		return nil, errors.New("this build has no Recly Google client (build with `make events`, which reads local.properties), or pass --google-client with your own")
+	id, secret := googleClientID, googleClientSecret
+	if agent {
+		id, secret = googleAgentClientID, googleAgentClientSecret
 	}
-	return drive.ReclyClient(googleClientID, googleClientSecret), nil
+	if id == "" || secret == "" {
+		return nil, errors.New("this build has no Recly Google clients (build with `make events`, which reads local.properties), or pass --google-client and --google-agent-client with your own")
+	}
+	return drive.ReclyClient(id, secret), nil
 }
 
+// authorized is an HTTP client signed in with the token at path, refreshing it as it goes.
+func authorized(ctx context.Context, home app.Home, cfg app.Config, agent bool, path string) (*http.Client, error) {
+	oc, err := oauthConfig(home, cfg, agent)
+	if err != nil {
+		return nil, err
+	}
+	tf, err := drive.LoadToken(path)
+	if err != nil {
+		return nil, err
+	}
+	return drive.HTTPClient(ctx, oc, tf, path, app.WriteSecret), nil
+}
+
+// driveAPI is the watcher's Drive API.
 func driveAPI(ctx context.Context, home app.Home, cfg app.Config) (*drive.API, error) {
-	oc, err := oauthConfig(home, cfg)
+	c, err := authorized(ctx, home, cfg, false, home.GoogleToken())
 	if err != nil {
 		return nil, err
 	}
-	tf, err := drive.LoadToken(home.GoogleToken())
+	return &drive.API{Client: c}, nil
+}
+
+// agentMCP is the Drive MCP server the read tools call.
+func agentMCP(ctx context.Context, home app.Home, cfg app.Config) (*drive.MCP, error) {
+	c, err := authorized(ctx, home, cfg, true, home.GoogleAgentToken())
 	if err != nil {
 		return nil, err
 	}
-	return &drive.API{Client: drive.HTTPClient(ctx, oc, tf, home.GoogleToken(), app.WriteSecret)}, nil
+	return &drive.MCP{Client: c}, nil
 }
 
 // ---------------------------------------------------------------- serve
@@ -437,13 +498,17 @@ func cmdServe(ctx context.Context, home app.Home, args []string) error {
 	if err != nil {
 		return err
 	}
+	reads, err := agentMCP(ctx, home, cfg)
+	if err != nil {
+		return err
+	}
 	store, err := state.Open(home.State())
 	if err != nil {
 		return err
 	}
 	log := logger(os.Stderr)
 	hub := &webhook.Hub{Store: store, Guard: &webhook.Guard{Hosts: cfg.AllowedCallbackHosts()}, Log: log}
-	tools := &library.Tools{Source: &drive.Source{API: api}}
+	tools := &library.Tools{Source: &drive.Source{MCP: reads}}
 	handler := &mcpserver.Handler{Hub: hub, Tools: tools, Log: log, Version: version}
 	watcher := &drive.Watcher{
 		API: api, Store: store, Log: log, Every: time.Duration(cfg.PollInterval()) * time.Second,
@@ -601,6 +666,9 @@ func cmdStatus(home app.Home, args []string) error {
 		rt = &r
 	}
 	tf, tokenErr := drive.LoadToken(home.GoogleToken())
+	if _, err := drive.LoadToken(home.GoogleAgentToken()); tokenErr == nil && err != nil {
+		tokenErr = fmt.Errorf("the agent's sign-in: %w", err)
+	}
 	ended := st.SubscriptionsEnded()
 	pending := 0
 	for _, e := range st.Inbox {
@@ -661,7 +729,7 @@ func cmdStatus(home app.Home, args []string) error {
 	case d.LastError != "":
 		fmt.Printf("Drive:          last poll %s failed — %s (last success %s)\n", ago(d.LastPollAt), d.LastError, ago(d.LastSuccessAt))
 	default:
-		fmt.Printf("Drive:          polled %s, every %ds; %d transcripts announced\n", ago(d.LastPollAt), cfg.PollInterval(), len(d.Seen))
+		fmt.Printf("Drive:          polled %s, every %ds; %d transcripts announced in the last 30 days\n", ago(d.LastPollAt), cfg.PollInterval(), len(d.Seen))
 	}
 	if ended {
 		fmt.Println("Subscriptions:  0 — the subscription ended; ask your agent to subscribe again")

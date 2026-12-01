@@ -132,14 +132,15 @@ func TestDotSequenceWorksFromToolsAlone(t *testing.T) {
 		"title": title, "startedAt": "2026-10-01T06:45:03Z", "device": "watch"}); err != nil {
 		t.Fatal(err)
 	}
-	// A client of the user's own cannot see the recordingId: the base name stands in for it.
+	// A client of the user's own cannot see the recordingId; either way the base name is given,
+	// which get_transcript finds with one Drive search.
 	if _, err := h.Hub.Emit("evt_2", map[string]any{"recording": base, "title": nil, "startedAt": "2026-10-01T06:45:03Z"}); err != nil {
 		t.Fatal(err)
 	}
 	pending, _ := callTool(t, h, "get_pending_events", map[string]any{})
 	events := pending["events"].([]any)
 	e1, e2 := events[0].(map[string]any), events[1].(map[string]any)
-	if e1["recordingId"] != recID || e1["title"] != title || e1["startedAt"] != "2026-10-01T06:45:03Z" || e1["data"] == nil {
+	if e1["recordingId"] != base || e1["title"] != title || e1["startedAt"] != "2026-10-01T06:45:03Z" || e1["data"] == nil {
 		t.Fatalf("event 1 = %v", e1)
 	}
 	if e2["recordingId"] != base || e2["title"] != nil {

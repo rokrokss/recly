@@ -203,13 +203,13 @@ func eventRecording(raw json.RawMessage) eventData {
 	return d
 }
 
-// id is the recording's ID, or its base name when the ID is not known (a client of the user's own
-// cannot see it); get_transcript takes either.
+// id is the recording's base name, which get_transcript finds with one Drive search, or its ID
+// when an event has no base name; get_transcript takes either.
 func (d eventData) id() string {
-	if d.RecordingID != "" {
-		return d.RecordingID
+	if d.Recording != "" {
+		return d.Recording
 	}
-	return d.Recording
+	return d.RecordingID
 }
 
 func toolResult(v any) (any, error) { return library.Result(v) }

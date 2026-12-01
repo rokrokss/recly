@@ -95,6 +95,7 @@ func (w *Watcher) Poll(ctx context.Context) error {
 	w.Store.View(func(s *state.State) { token = s.Drive.PageToken })
 	err := w.poll(ctx, token)
 	_ = w.Store.Update(func(s *state.State) error {
+		s.Drive.Prune(now)
 		s.Drive.LastPollAt = now
 		if err != nil {
 			s.Drive.LastError = err.Error()
@@ -165,16 +166,17 @@ func (w *Watcher) announce(ctx context.Context, f File) error {
 	// the agent to read. A re-transcription that finds speech changes the version and is announced.
 	if f.Size == "0" {
 		w.Log.Info("drive.transcript.empty", "file", f.ID)
-		return w.Store.Update(func(s *state.State) error { s.Drive.Seen[f.ID] = v; return nil })
+		return w.note(f.ID, v)
 	}
 	// An edit in the app is the same recording, already announced: the version is noted, not
 	// announced. Only when an earlier version of this file was seen, though — a transcript edited
 	// before the first poll saw it shows up edited, and is the recording's only announcement. Only
 	// Recly's own client sees the mark; with a client of the user's own an edit is announced like a
-	// re-transcription.
-	if known && f.AppProperties[transcriptMark] == "edited" {
+	// re-transcription. A transcript made longer ago than Seen is kept was seen and forgotten
+	// (state.SeenKeep), so its edit is not announced either.
+	if f.AppProperties[transcriptMark] == "edited" && (known || olderThan(f.Created, state.SeenKeep)) {
 		w.Log.Info("drive.transcript.edited", "file", f.ID)
-		return w.Store.Update(func(s *state.State) error { s.Drive.Seen[f.ID] = v; return nil })
+		return w.note(f.ID, v)
 	}
 	rec, err := Describe(ctx, w.API, f)
 	if err != nil {
@@ -183,7 +185,17 @@ func (w *Watcher) announce(ctx context.Context, f File) error {
 	if _, err := w.Emit(EventID(f), rec); err != nil {
 		return err
 	}
-	return w.Store.Update(func(s *state.State) error { s.Drive.Seen[f.ID] = v; return nil })
+	return w.note(f.ID, v)
+}
+
+func (w *Watcher) note(id, version string) error {
+	return w.Store.Update(func(s *state.State) error { s.Drive.Note(id, version, time.Now()); return nil })
+}
+
+// olderThan reports whether the RFC 3339 time t is more than d ago; an unreadable one is not.
+func olderThan(t string, d time.Duration) bool {
+	at, err := time.Parse(time.RFC3339, t)
+	return err == nil && time.Since(at) > d
 }
 
 // EventID is stable for one version of one transcript: Drive repeating a change, or a restart
@@ -232,8 +244,23 @@ func Describe(ctx context.Context, api *API, f File) (Recording, error) {
 	return rec, nil
 }
 
+const (
+	// digitPrefix matches a name that starts with a digit, as every base name does (docs/recly.md §3
+	// "Naming rules"): the Drive API's `name contains` matches a prefix only — "The contains operator
+	// only performs prefix matching for a name term"
+	// (https://developers.google.com/workspace/drive/api/guides/ref-search-terms, last updated
+	// 2026-09-03, read 2026-10-07) — so a suffix such as '.transcript.txt' finds nothing. `or` terms
+	// are grouped in parentheses, as the search-files guide's own example does
+	// (https://developers.google.com/workspace/drive/api/guides/search-files, last updated 2026-09-09,
+	// read 2026-10-08).
+	digitPrefix = "(name contains '0' or name contains '1' or name contains '2' or name contains '3' or name contains '4' or " +
+		"name contains '5' or name contains '6' or name contains '7' or name contains '8' or name contains '9')"
+	// scanPages bounds Latest's search: 10 pages.
+	scanPages = 10
+)
+
 // Latest returns the newest Recly transcript in Drive, for `recly-events test`. Drive's `name
-// contains` matches a prefix only (see folderQuery), so the query asks for the text files whose
+// contains` matches a prefix only (digitPrefix), so the query asks for the text files whose
 // name starts with a digit, page after page, and the name pattern picks the transcripts out.
 func Latest(ctx context.Context, api *API) (File, error) {
 	query := "mimeType = 'text/plain' and " + digitPrefix + " and trashed = false"

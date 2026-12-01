@@ -19,7 +19,7 @@ func ListRecordingsTool() map[string]any {
 	return map[string]any{
 		"name":  "list_recordings",
 		"title": "List Recly recordings",
-		"description": "Recly recordings, newest first: recordingId, title, startedAt, durationSec, source (watch, phone, " +
+		"description": "Recly recordings, newest first: recordingId, title, startedAt, durationSec (null where not known), source (watch, phone, " +
 			"desktop or import) and hasTranscript; never what was said. from and to keep those that started between " +
 			"them. A page can hold fewer than limit, even none: while nextCursor is not null, call again with it as " +
 			"cursor and the same from and to. Read one with get_transcript or get_summary.",

@@ -13,8 +13,8 @@ import (
 	"github.com/rokrokss/recly/events/internal/library"
 )
 
-// API is the handful of Drive v3 calls recly-events makes: metadata, and the content of a
-// recording's meta and transcript when the agent asks for them (Source).
+// API is the handful of Drive v3 calls the watcher makes: the changes feed and file metadata. The
+// agent's reads go through Drive MCP instead (Source).
 type API struct {
 	Client *http.Client
 	// Base defaults to https://www.googleapis.com/drive/v3. Tests point it at a fake.
@@ -32,6 +32,7 @@ type File struct {
 	MD5         string   `json:"md5Checksum"`
 	Size        string   `json:"size"`
 	Modified    string   `json:"modifiedTime"`
+	Created     string   `json:"createdTime"`
 	WebViewLink string   `json:"webViewLink"`
 	// AppProperties are visible only to clients of the project that wrote them: Recly's own
 	// client sees the recordingId Recly puts on each recording folder, and the mark the app puts on
@@ -104,11 +105,6 @@ func (a *API) get(ctx context.Context, path string, q url.Values, out any) error
 	return json.Unmarshal(b, out)
 }
 
-// Download returns a file's content, refusing one longer than limit.
-func (a *API) Download(ctx context.Context, id string, limit int64) ([]byte, error) {
-	return a.fetch(ctx, "/files/"+url.PathEscape(id), url.Values{"alt": {"media"}}, limit)
-}
-
 // StartPageToken returns the current end of the changes feed.
 func (a *API) StartPageToken(ctx context.Context) (string, error) {
 	var out struct {
@@ -120,7 +116,7 @@ func (a *API) StartPageToken(ctx context.Context) (string, error) {
 	return out.StartPageToken, nil
 }
 
-const fileFields = "id,name,mimeType,description,parents,trashed,md5Checksum,size,modifiedTime,webViewLink,appProperties"
+const fileFields = "id,name,mimeType,description,parents,trashed,md5Checksum,size,modifiedTime,createdTime,webViewLink,appProperties"
 
 // Changes returns one page of changes after token.
 func (a *API) Changes(ctx context.Context, token string) (ChangePage, error) {

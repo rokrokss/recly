@@ -93,12 +93,14 @@ OpenAI Platform → [API keys](https://platform.openai.com/settings/organization
 recly-events init --google --tunnel-id tunnel_…
 ```
 
-1. 브라우저: Recly가 업로드하는 Google 계정으로 로그인하고 허용합니다.
+1. 브라우저에서 두 번: Recly가 업로드하는 Google 계정으로 로그인하고 허용합니다. 첫 번째는 Drive를
+   지켜보는 로그인이고, 두 번째는 에이전트의 읽기용입니다. Google이 둘을 나누라고 요구합니다.
 2. 터널 키를 물으면 붙여 넣습니다. 입력한 내용은 보이지 않습니다.
-3. 다음 두 줄이 나오면 끝입니다. 터널 줄은 30초쯤 뒤에 나옵니다.
+3. 다음 세 줄이 나오면 끝입니다. 터널 줄은 30초쯤 뒤에 나옵니다.
 
 ```text
 Google Drive:  connected
+Agent reads:   connected
 Tunnel:        ready tunnel_…
 ```
 
@@ -108,7 +110,7 @@ Tunnel:        ready tunnel_…
 recly-events init --google --no-browser --tunnel-id tunnel_…
 ```
 
-출력된 주소를 아무 컴퓨터의 브라우저에서 열어 로그인합니다. 브라우저가 열리지 않는 `http://127.0.0.1:…` 페이지로
+출력된 주소를 하나씩 아무 컴퓨터의 브라우저에서 열어 로그인합니다. 브라우저가 열리지 않는 `http://127.0.0.1:…` 페이지로
 이동하면 그 주소 전체를 복사해 `init`에 붙여 넣습니다. 데스크톱 환경이 없는 Linux에서는 `--no-browser` 없이도
 이렇게 동작합니다.
 
@@ -243,6 +245,8 @@ journalctl --user -u recly-events
 | ChatGPT에 터널이 나오지 않음 | 터널이 내 ChatGPT 워크스페이스에 연결되지 않았거나, 만든 지 30초가 안 됐거나, 다른 조직의 터널입니다. OpenAI Platform에서 고치세요. |
 | ChatGPT에서 앱을 만들 수 없음 | recly-events가 꺼져 있거나, `status`에 아직 `Tunnel: … ready`가 보이지 않습니다. |
 | 로그에 `invalid_grant`와 함께 `drive.poll.failed` | Google이 로그인을 끝냈습니다. 예를 들어 Recly 앱에서 Google Drive 연결을 해제하면 이렇게 됩니다. 같은 로그인을 쓰기 때문입니다. `recly-events init --google`을 실행하세요. |
+| `serve`: "google token: … google-agent-token.json" | 업그레이드 뒤 에이전트 읽기용 두 번째 로그인이 없습니다. `recly-events init --google`을 실행하세요. |
+| 에이전트: "Google's daily limit on reading Drive for agents is used up" | Recly 로그인을 쓰는 모든 사용자가 하루 한도 하나를 나눠 씁니다. 다음 날 다시 시도하세요. |
 | `status`: "the subscription ended" | 에이전트에게 다시 구독해 달라고 말하세요. 그사이의 이벤트는 기다리고 있습니다. |
 | 전달은 됐는데 에이전트가 아무것도 쓰지 않음 | `status`의 `Agent called:`에 `get_pending_events`, `get_transcript`, `acknowledge_events`를 마지막으로 호출한 때가 나옵니다. 전달보다 이전이거나 `never`면 에이전트에게 `get_pending_events`를 호출해 달라고 말하세요. |
 | 녹음마다 두 번 처리됨 | `status`에 구독이 둘입니다. 에이전트에게 `recording.transcribed` 구독을 해지해 달라고 한 뒤, [6단계](#6-에이전트에게-한-번만-말하기) 문구를 한 번만 보내세요. |
