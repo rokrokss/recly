@@ -25,7 +25,7 @@
     <string name="info_open">Yardım</string>
     <string name="info_back">Kapat</string>
     <string name="info_shortcut_title">Ana Ekran tuşuna çift bas → kayıt</string>
-    <string name="info_shortcut_body">Saatte Ayarlar → Gelişmiş özellikler → Tuşları özelleştir → Ana Ekran tuşuna çift basma → Uygulama aç yolunu izleyin ve “Recly Hızlı Kayıt” seçeneğini belirleyin. Böylece kayıt, önce uygulamayı açmadan çift basışla başlar. Yalnızca uygulamayı açmak için bunun yerine “Recly” seçeneğini belirleyin.</string>
+    <string name="info_shortcut_body">Saatte Ayarlar → Gelişmiş özellikler → Tuşları özelleştir → Ana Ekran tuşuna çift basma → Uygulama aç yolunu izleyin ve “Recly Hızlı Kayıt” seçeneğini belirleyin. Böylece kayıt, önce uygulamayı açmadan çift basışla başlar. Yalnızca uygulamayı açmak için bunun yerine “Recly” seçeneğini belirleyin. “Recly Hızlı Kayıt” seçiliyken kayıt sırasında yeniden çift basmak kaydı durdurur.</string>
     <string name="info_battery_title">Galaxy Wearable için pil optimizasyonunu kapatın</string>
     <string name="info_battery_body">Telefonda Ayarlar → Pil → Arka plan kullanım sınırları bölümünü açın ve Galaxy Wearable\'ı listeden çıkarın. Optimizasyon açıkken Bluetooth bağlantısı kopar ve kayıtlar telefona hiç ulaşmaz.</string>
     <string name="info_transfer_title">Aktarım</string>

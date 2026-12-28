@@ -11,6 +11,9 @@ import app.recly.wear.ui.MainActivity
  * cannot ask [MainActivity] to auto-start the way the tile does. This entry exists to be the app
  * that setting names: it forwards to [MainActivity] with [MainActivity.EXTRA_AUTO_START] and is
  * gone before it draws. `Theme.NoDisplay` requires `finish()` before `onResume`, which this does.
+ *
+ * It asks for [MainActivity.EXTRA_AUTO_STOP] as well: the double press that started a recording is the
+ * only way to end it without touching the screen, so the same press while recording stops it.
  */
 class QuickStartActivity : Activity() {
 
@@ -19,6 +22,7 @@ class QuickStartActivity : Activity() {
         startActivity(
             Intent(this, MainActivity::class.java)
                 .putExtra(MainActivity.EXTRA_AUTO_START, true)
+                .putExtra(MainActivity.EXTRA_AUTO_STOP, true)
                 // Deliver the request to the existing recorder screen if its task is still alive.
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
         )

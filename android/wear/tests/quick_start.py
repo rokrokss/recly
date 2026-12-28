@@ -1,8 +1,8 @@
-"""Exercise #28 on a disposable, English Wear OS emulator with the microphone permission granted.
+"""Exercise #28 and #32 on a disposable, English Wear OS emulator with the microphone permission granted.
 
 Install the APK with adb install -g. Once the watch face is ready, run
 ANDROID_SERIAL=emulator-XXXX python3 android/wear/tests/quick_start.py.
-This stops Recly and makes two short recordings. Use an emulator with host audio input disabled.
+This stops Recly and makes three short recordings. Use an emulator with host audio input disabled.
 """
 
 import os
@@ -21,6 +21,17 @@ def quick_rec():
     print(shell("am", "start", "-W", "-a", "android.intent.action.MAIN",
                 "-c", "android.intent.category.LAUNCHER", "-f", "0x10200000",
                 "-n", "app.recly/app.recly.wear.entry.QuickStartActivity"), flush=True)
+
+
+def go_home():
+    shell("input", "keyevent", "KEYCODE_HOME")
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        activities = shell("dumpsys", "activity", "activities").splitlines()
+        if any("topResumedActivity=" in line and home in line for line in activities):
+            return
+        time.sleep(0.1)
+    raise AssertionError("The watch did not return to its home screen")
 
 
 def wait_for_button(label):
@@ -58,12 +69,12 @@ if __name__ == "__main__":
         shell("input", "tap", str((left + right) // 2), str((top + bottom) // 2))
         wait_for_button("Start recording")
         print(f"Recording {attempt} started and stopped.", flush=True)
-        shell("input", "keyevent", "KEYCODE_HOME")
-        deadline = time.monotonic() + 5
-        while time.monotonic() < deadline:
-            activities = shell("dumpsys", "activity", "activities").splitlines()
-            if any("topResumedActivity=" in line and home in line for line in activities):
-                break
-            time.sleep(0.1)
-        else:
-            raise AssertionError("The watch did not return to its home screen")
+        go_home()
+    # 32: Quick Rec over a running recording stops it, with no tap.
+    quick_rec()
+    wait_for_button("Stop")
+    go_home()
+    quick_rec()
+    wait_for_button("Start recording")
+    print("Recording 3 started and stopped by Quick Rec.", flush=True)
+    go_home()

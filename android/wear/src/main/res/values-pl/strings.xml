@@ -25,7 +25,7 @@
     <string name="info_open">Pomoc</string>
     <string name="info_back">Zamknij</string>
     <string name="info_shortcut_title">2× przycisk Home → nagrywanie</string>
-    <string name="info_shortcut_body">Na zegarku: Ustawienia → Zaawansowane funkcje → Dostosowanie klawiszy → Naciśn. dwukrotnie → Otwórz aplikację i wybierz „Recly Nagraj teraz”. Nagrywanie rozpocznie się wtedy po podwójnym naciśnięciu, bez wcześniejszego otwierania aplikacji. Wybierz „Recly”, aby tylko otwierać aplikację.</string>
+    <string name="info_shortcut_body">Na zegarku: Ustawienia → Zaawansowane funkcje → Dostosowanie klawiszy → Naciśn. dwukrotnie → Otwórz aplikację i wybierz „Recly Nagraj teraz”. Nagrywanie rozpocznie się wtedy po podwójnym naciśnięciu, bez wcześniejszego otwierania aplikacji. Wybierz „Recly”, aby tylko otwierać aplikację. Przy „Recly Nagraj teraz” ponowne podwójne naciśnięcie podczas nagrywania zatrzymuje je.</string>
     <string name="info_battery_title">Wyłącz optymalizację baterii dla Galaxy Wearable</string>
     <string name="info_battery_body">Na telefonie: Ustawienia → Bateria → Limity użycia w tle — usuń Galaxy Wearable z listy. Przy włączonej optymalizacji połączenie Bluetooth się zrywa i nagrania nigdy nie docierają do telefonu.</string>
     <string name="info_transfer_title">Przekazywanie</string>

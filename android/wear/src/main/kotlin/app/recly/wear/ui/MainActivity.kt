@@ -89,11 +89,19 @@ class MainActivity : ComponentActivity() {
      */
     private fun consumeAutoStart(intent: Intent) {
         if (!intent.getBooleanExtra(EXTRA_AUTO_START, false)) return
+        val stops = intent.getBooleanExtra(EXTRA_AUTO_STOP, false)
         intent.removeExtra(EXTRA_AUTO_START)
+        intent.removeExtra(EXTRA_AUTO_STOP)
         // The service's own state, not the ViewModel's: the screen has not collected anything yet
         // when this runs from `onCreate`, and it would still say Idle for a recording that is
         // three hours in. A tile tapped while recording opens the app and leaves it alone.
-        if (RecorderService.state.value != RecorderState.Idle) return
+        val recorder = RecorderService.state.value
+        // docs/11 W5: only "Recly Quick Rec" asks for this, and only a settled recording is stopped.
+        if (stops && recorder is RecorderState.Recording) {
+            viewModel.stop()
+            return
+        }
+        if (recorder != RecorderState.Idle) return
         // Not `viewModel.start()`: the tile is the one entry point that can reach a watch which has
         // never been granted the microphone, and the permission dialog belongs to the activity.
         startRecording()
@@ -112,5 +120,8 @@ class MainActivity : ComponentActivity() {
     companion object {
         /** docs/11 W5: what the tile's `launchAction` asks for, as the phone's A9 entry points do. */
         const val EXTRA_AUTO_START: String = "app.recly.wear.extra.AUTO_START"
+
+        /** docs/11 W5: with [EXTRA_AUTO_START], "Recly Quick Rec" — the same request also stops a running recording. */
+        const val EXTRA_AUTO_STOP: String = "app.recly.wear.extra.AUTO_STOP"
     }
 }

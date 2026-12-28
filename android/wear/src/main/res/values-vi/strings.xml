@@ -25,7 +25,7 @@
     <string name="info_open">Trợ giúp</string>
     <string name="info_back">Đóng</string>
     <string name="info_shortcut_title">Nhấn hai lần phím Home → ghi âm</string>
-    <string name="info_shortcut_body">Trên đồng hồ: Cài đặt → Tính năng nâng cao → Tùy chỉnh phím → Nhấn hai lần phím Home → Mở ứng dụng, rồi chọn “Recly Ghi âm nhanh”. Khi đó, chỉ cần nhấn hai lần là bắt đầu ghi âm mà không phải mở ứng dụng trước. Chọn “Recly” nếu chỉ muốn mở ứng dụng.</string>
+    <string name="info_shortcut_body">Trên đồng hồ: Cài đặt → Tính năng nâng cao → Tùy chỉnh phím → Nhấn hai lần phím Home → Mở ứng dụng, rồi chọn “Recly Ghi âm nhanh”. Khi đó, chỉ cần nhấn hai lần là bắt đầu ghi âm mà không phải mở ứng dụng trước. Chọn “Recly” nếu chỉ muốn mở ứng dụng. Với “Recly Ghi âm nhanh”, nhấn hai lần lần nữa trong khi ghi âm sẽ dừng ghi âm.</string>
     <string name="info_battery_title">Tắt tối ưu hóa pin cho Galaxy Wearable</string>
     <string name="info_battery_body">Trên điện thoại: Cài đặt → Pin → Giới hạn sử dụng trong nền, rồi xóa Galaxy Wearable khỏi danh sách. Khi bật tối ưu hóa, kết nối Bluetooth sẽ bị ngắt và bản ghi âm sẽ không đến được điện thoại.</string>
     <string name="info_transfer_title">Chuyển dữ liệu</string>

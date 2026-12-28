@@ -162,6 +162,18 @@ class WearRecordingViewModelTest {
     }
 
     @Test
+    fun `a stop counts before the screen has heard from the recorder`() = runTest(dispatcher) {
+        // docs/11 W5: "Recly Quick Rec" opens the app over a recording that is hours in and stops it at once.
+        recorder.recording()
+        val vm = viewModel()
+
+        vm.stop()
+
+        assertEquals(1, recorder.stops)
+        assertEquals(listOf("doubleClick"), haptics.fired)
+    }
+
+    @Test
     fun `the recorder coming back to idle makes the button a start again`() = runTest(dispatcher) {
         val vm = viewModel()
         vm.start()

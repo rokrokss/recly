@@ -109,8 +109,12 @@ class WearRecordingViewModel(
         recorder.start()
     }
 
+    /**
+     * Asks the recorder itself, not the copy the screen is drawn from: docs/11 W5's "Recly Quick Rec" calls this as
+     * the app opens over a recording, before that copy has heard anything.
+     */
     fun stop() {
-        if (!_state.value.canStop) return
+        if (recorder.state.value !is RecorderState.Recording) return
         haptics.doubleClick()
         recorder.stop()
     }
