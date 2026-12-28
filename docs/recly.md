@@ -2188,6 +2188,16 @@ once.
 - Speaker ids are normalized from the provider labels to `S1, S2, …` in order of appearance — an on-device engine's labels too (2026-10-07,
   §5 "Fixed processing settings"). `name` is `null` until the user names the speaker (§8 "Editing").
 - `words` is included when the provider gives it and omitted otherwise. `start/end` are seconds (decimal), on the **recording timeline**.
+- **A segment with word timings runs no longer than 30 seconds** (2026-12-28, `LongSegments`). Some providers return a whole speaker
+  turn as one segment — ElevenLabs' word stream is cut only where the speaker changes or two seconds pass in silence, Speechmatics' and
+  Rev AI's only where the speaker changes — so a speaker who does not pause was one segment however long they talked, and the reader's
+  paragraphs (§9 "Transcript reader": a minute, 1 200 characters) and the 60-second lines of `.transcript.txt` could not bound it: both
+  break only between segments. The core cuts such a segment when it writes the transcript, whichever provider or on-device engine it
+  came from. Each piece ends after the last word that ends a sentence and still fits the 30 seconds (`.` `?` `!` `…` `。` `？` `！` `؟`
+  `।` `۔`, closing quotes and brackets after it aside), or after the last word that fits when no sentence ends there. The pieces keep
+  the speaker, share out the words, and take their text from the segment's own text, punctuation and spacing as the provider wrote
+  them. A segment without word timings, one whose words are not in its text in order or do not run forward in time, and a single word
+  longer than 30 seconds stay as they are. Transcripts written before stay as they are until the recording is transcribed again.
 - With `diarize: false`, `speakers` is the single `[{"id":"S1"}]`, and every segment is `S1`.
 - `me: true` marks the person who made the recording, on a desktop recording (§8 "Me and others"); it is absent for everyone else.
 - `editedAt` is there once the user has edited the transcript (§8 "Editing").

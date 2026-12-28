@@ -122,6 +122,21 @@ class TranscriptNormalizerTest {
     }
 
     @Test
+    fun `a speaker who never pauses is not one segment`() {
+        // 33 sentences of seven 0.3 s words, back to back: 69.3 s the provider returned as one turn.
+        val words = (0 until 33 * 7).map { SttWord(it * 3 / 10.0, (it + 1) * 3 / 10.0, if (it % 7 == 6) "end." else "word") }
+        val text = words.joinToString(" ") { it.text }
+
+        val transcript = normalize(listOf(SttSegment(0.0, 69.3, "A", text, words)))
+
+        assertEquals(listOf(0.0, 29.4, 58.8), transcript.segments.map { it.start })
+        assertEquals(listOf(29.4, 58.8, 69.3), transcript.segments.map { it.end })
+        assertEquals(listOf("S1", "S1", "S1"), transcript.segments.map { it.speaker })
+        assertEquals(text, transcript.segments.joinToString(" ") { it.text })
+        assertEquals(words.size, transcript.segments.sumOf { it.words!!.size })
+    }
+
+    @Test
     fun `an empty transcript still names one speaker`() {
         val transcript = normalize(emptyList())
 

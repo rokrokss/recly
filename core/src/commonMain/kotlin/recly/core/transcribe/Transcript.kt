@@ -64,6 +64,8 @@ data class TranscriptWord(val start: Double, val end: Double, val text: String)
  * of the recording uses, so each part's `startOffsetSec` is put back (docs/08 "Audio preparation"). And
  * the provider's speaker labels — `A`/`B`, `1`/`2`, whatever it happens to use — are renamed to
  * `S1, S2, …` in order of first appearance, so a reader never has to know which provider ran.
+ *
+ * A segment a provider let run on is cut first ([LongSegments], docs/08 "Result files").
  */
 object TranscriptNormalizer {
     fun normalize(
@@ -78,7 +80,7 @@ object TranscriptNormalizer {
     ): Transcript {
         val offsets = offsets(parts)
         val labels = LinkedHashMap<String, String>()
-        val segments = result.segments.map { segment ->
+        val segments = LongSegments.cut(result.segments).map { segment ->
             val speaker = if (diarize) {
                 labels.getOrPut(segment.speaker ?: "") { "S${labels.size + 1}" }
             } else {
