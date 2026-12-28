@@ -391,7 +391,7 @@
   "Waiting for the transcription result — {0} min elapsed": "À espera do resultado da transcrição — {0} min decorridos",
   "Waiting to send": "Envio pendente",
   "Waiting to verify your App Store region before continuing transcription.": "À espera de verificar a sua região da App Store para continuar a transcrição.",
-  "Watch Settings → Advanced features → Customise keys → Double press home key → Open app, and choose \"Recly Quick Rec\". Recording then starts from the double press, without opening the app first. Choose \"Recly\" instead to only open the app.": "Nas Definições do relógio → Funcionalidades avançadas → Personalizar teclas → Premir duas vezes a tecla Início → Abrir aplicação, escolha «Recly Gravar já». A gravação começa então ao premir duas vezes, sem abrir primeiro a aplicação. Escolha «Recly» para apenas abrir a aplicação.",
+  "Watch Settings → Advanced features → Customise keys → Double press home key → Open app, and choose \"Recly Quick Rec\". Recording then starts from the double press, without opening the app first. Choose \"Recly\" instead to only open the app. With \"Recly Quick Rec\", a double press while recording stops the recording.": "Nas Definições do relógio → Funcionalidades avançadas → Personalizar teclas → Premir duas vezes a tecla Início → Abrir aplicação, escolha «Recly Gravar já». A gravação começa então ao premir duas vezes, sem abrir primeiro a aplicação. Escolha «Recly» para apenas abrir a aplicação. Com «Recly Gravar já», premir duas vezes de novo durante a gravação interrompe-a.",
   "Watch recording": "Gravação do relógio",
   "What goes in it": "O que inclui",
   "Withdraw permission": "Retirar permissão",

@@ -321,7 +321,7 @@
   "Waiting": "प्रतीक्षा में",
   "Waiting for the transcription result — {0} min elapsed": "ट्रांसक्रिप्शन परिणाम की प्रतीक्षा; {0} मिनट बीते",
   "Waiting to verify your App Store region before continuing transcription.": "ट्रांसक्रिप्शन जारी रखने से पहले App Store क्षेत्र की पुष्टि की प्रतीक्षा।",
-  "Watch Settings → Advanced features → Customise keys → Double press home key → Open app, and choose \"Recly Quick Rec\". Recording then starts from the double press, without opening the app first. Choose \"Recly\" instead to only open the app.": "घड़ी की सेटिंग → उन्नत सुविधाएँ → बटन कस्टमाइज़ करें → होम बटन दो बार → ऐप खोलें में “Recly तुरंत रिकॉर्ड” चुनें। फिर ऐप पहले खोले बिना दो बार दबाने से रिकॉर्डिंग शुरू होगी। सिर्फ़ ऐप खोलने के लिए “Recly” चुनें।",
+  "Watch Settings → Advanced features → Customise keys → Double press home key → Open app, and choose \"Recly Quick Rec\". Recording then starts from the double press, without opening the app first. Choose \"Recly\" instead to only open the app. With \"Recly Quick Rec\", a double press while recording stops the recording.": "घड़ी की सेटिंग → उन्नत सुविधाएँ → बटन कस्टमाइज़ करें → होम बटन दो बार → ऐप खोलें में “Recly तुरंत रिकॉर्ड” चुनें। फिर ऐप पहले खोले बिना दो बार दबाने से रिकॉर्डिंग शुरू होगी। सिर्फ़ ऐप खोलने के लिए “Recly” चुनें। “Recly तुरंत रिकॉर्ड” चुनने पर रिकॉर्डिंग के दौरान फिर से दो बार दबाने से रिकॉर्डिंग रुक जाती है।",
   "Watch recording": "घड़ी की रिकॉर्डिंग",
   "What goes in it": "इसमें क्या आएगा",
   "Withdraw permission": "अनुमति वापस लें",

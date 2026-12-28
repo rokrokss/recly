@@ -321,7 +321,7 @@
   "Waiting": "En attente",
   "Waiting for the transcription result — {0} min elapsed": "Transcription en attente ; {0} min écoulées",
   "Waiting to verify your App Store region before continuing transcription.": "Vérification de votre région App Store avant de poursuivre la transcription.",
-  "Watch Settings → Advanced features → Customise keys → Double press home key → Open app, and choose \"Recly Quick Rec\". Recording then starts from the double press, without opening the app first. Choose \"Recly\" instead to only open the app.": "Sur la montre : Paramètres → Fonctions avancées → Personnaliser les touches → Double appui sur Accueil → Ouvrir une app. Choisissez « Recly Enreg. rapide » pour enregistrer directement d’un double appui. Choisissez « Recly » pour seulement ouvrir l’app.",
+  "Watch Settings → Advanced features → Customise keys → Double press home key → Open app, and choose \"Recly Quick Rec\". Recording then starts from the double press, without opening the app first. Choose \"Recly\" instead to only open the app. With \"Recly Quick Rec\", a double press while recording stops the recording.": "Sur la montre : Paramètres → Fonctions avancées → Personnaliser les touches → Double appui sur Accueil → Ouvrir une app. Choisissez « Recly Enreg. rapide » pour enregistrer directement d’un double appui. Choisissez « Recly » pour seulement ouvrir l’app. Avec « Recly Enreg. rapide », un nouveau double appui pendant l’enregistrement l’arrête.",
   "Watch recording": "Enregistrement de la montre",
   "What goes in it": "Ce qu’elle contient",
   "Withdraw permission": "Retirer l’autorisation",

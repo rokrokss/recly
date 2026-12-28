@@ -391,7 +391,7 @@
   "Waiting for the transcription result — {0} min elapsed": "Đang chờ kết quả chép lời — đã qua {0} phút",
   "Waiting to send": "Chờ gửi",
   "Waiting to verify your App Store region before continuing transcription.": "Đang chờ xác minh khu vực App Store của bạn trước khi tiếp tục chép lời.",
-  "Watch Settings → Advanced features → Customise keys → Double press home key → Open app, and choose \"Recly Quick Rec\". Recording then starts from the double press, without opening the app first. Choose \"Recly\" instead to only open the app.": "Trên đồng hồ: Cài đặt → Tính năng nâng cao → Tùy chỉnh phím → Nhấn hai lần phím Home → Mở ứng dụng, rồi chọn “Recly Ghi âm nhanh”. Khi đó, chỉ cần nhấn hai lần là bắt đầu ghi âm mà không phải mở ứng dụng trước. Chọn “Recly” nếu chỉ muốn mở ứng dụng.",
+  "Watch Settings → Advanced features → Customise keys → Double press home key → Open app, and choose \"Recly Quick Rec\". Recording then starts from the double press, without opening the app first. Choose \"Recly\" instead to only open the app. With \"Recly Quick Rec\", a double press while recording stops the recording.": "Trên đồng hồ: Cài đặt → Tính năng nâng cao → Tùy chỉnh phím → Nhấn hai lần phím Home → Mở ứng dụng, rồi chọn “Recly Ghi âm nhanh”. Khi đó, chỉ cần nhấn hai lần là bắt đầu ghi âm mà không phải mở ứng dụng trước. Chọn “Recly” nếu chỉ muốn mở ứng dụng. Với “Recly Ghi âm nhanh”, nhấn hai lần lần nữa trong khi ghi âm sẽ dừng ghi âm.",
   "Watch recording": "Ghi âm trên đồng hồ",
   "What goes in it": "Nội dung của mục",
   "Withdraw permission": "Rút lại quyền",

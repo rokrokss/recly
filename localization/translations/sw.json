@@ -391,7 +391,7 @@
   "Waiting for the transcription result — {0} min elapsed": "Inasubiri matokeo ya unukuzi — muda uliopita: dakika {0}",
   "Waiting to send": "Inasubiri kutuma",
   "Waiting to verify your App Store region before continuing transcription.": "Inasubiri kuthibitisha eneo lako la App Store kabla ya kuendelea na unukuzi.",
-  "Watch Settings → Advanced features → Customise keys → Double press home key → Open app, and choose \"Recly Quick Rec\". Recording then starts from the double press, without opening the app first. Choose \"Recly\" instead to only open the app.": "Kwenye saa: Mipangilio → Vipengele vya kina → Weka mapendeleo ya vitufe → Bonyeza mara mbili kitufe cha mwanzo → Fungua programu, kisha uchague “Recly Rekodi sasa”. Kurekodi kutaanza kwa kubonyeza mara mbili, bila kufungua programu kwanza. Badala yake chagua “Recly” ili ufungue programu tu.",
+  "Watch Settings → Advanced features → Customise keys → Double press home key → Open app, and choose \"Recly Quick Rec\". Recording then starts from the double press, without opening the app first. Choose \"Recly\" instead to only open the app. With \"Recly Quick Rec\", a double press while recording stops the recording.": "Kwenye saa: Mipangilio → Vipengele vya kina → Weka mapendeleo ya vitufe → Bonyeza mara mbili kitufe cha mwanzo → Fungua programu, kisha uchague “Recly Rekodi sasa”. Kurekodi kutaanza kwa kubonyeza mara mbili, bila kufungua programu kwanza. Badala yake chagua “Recly” ili ufungue programu tu. Ukichagua “Recly Rekodi sasa”, kubonyeza mara mbili tena wakati wa kurekodi kutasimamisha kurekodi.",
   "Watch recording": "Kurekodi kwenye saa",
   "What goes in it": "Kinachoingia ndani yake",
   "Withdraw permission": "Batilisha ruhusa",

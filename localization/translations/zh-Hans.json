@@ -321,7 +321,7 @@
   "Waiting": "等待中",
   "Waiting for the transcription result — {0} min elapsed": "正在等待转录结果，已用时{0}分钟",
   "Waiting to verify your App Store region before continuing transcription.": "正在等待验证App Store地区，以继续转录。",
-  "Watch Settings → Advanced features → Customise keys → Double press home key → Open app, and choose \"Recly Quick Rec\". Recording then starts from the double press, without opening the app first. Choose \"Recly\" instead to only open the app.": "在手表上打开“设置→高级功能→自定义按键→双击主屏幕键→打开应用”，选择“Recly一键录音”。之后双击即可直接开始录音，无需先打开应用。若只需打开应用，请选择“Recly”。",
+  "Watch Settings → Advanced features → Customise keys → Double press home key → Open app, and choose \"Recly Quick Rec\". Recording then starts from the double press, without opening the app first. Choose \"Recly\" instead to only open the app. With \"Recly Quick Rec\", a double press while recording stops the recording.": "在手表上打开“设置→高级功能→自定义按键→双击主屏幕键→打开应用”，选择“Recly一键录音”。之后双击即可直接开始录音，无需先打开应用。若只需打开应用，请选择“Recly”。选择“Recly一键录音”时，录音中再次双击即可停止录音。",
   "Watch recording": "手表录音",
   "What goes in it": "包含的内容",
   "Withdraw permission": "撤销权限",

@@ -391,7 +391,7 @@
   "Waiting for the transcription result — {0} min elapsed": "Oczekiwanie na wynik transkrypcji — od {0} min",
   "Waiting to send": "Czeka na wysłanie",
   "Waiting to verify your App Store region before continuing transcription.": "Oczekiwanie na weryfikację regionu App Store przed kontynuowaniem transkrypcji.",
-  "Watch Settings → Advanced features → Customise keys → Double press home key → Open app, and choose \"Recly Quick Rec\". Recording then starts from the double press, without opening the app first. Choose \"Recly\" instead to only open the app.": "Na zegarku: Ustawienia → Zaawansowane funkcje → Dostosowanie klawiszy → Naciśn. dwukrotnie → Otwórz aplikację i wybierz „Recly Nagraj teraz”. Nagrywanie rozpocznie się wtedy po podwójnym naciśnięciu, bez wcześniejszego otwierania aplikacji. Wybierz „Recly”, aby tylko otwierać aplikację.",
+  "Watch Settings → Advanced features → Customise keys → Double press home key → Open app, and choose \"Recly Quick Rec\". Recording then starts from the double press, without opening the app first. Choose \"Recly\" instead to only open the app. With \"Recly Quick Rec\", a double press while recording stops the recording.": "Na zegarku: Ustawienia → Zaawansowane funkcje → Dostosowanie klawiszy → Naciśn. dwukrotnie → Otwórz aplikację i wybierz „Recly Nagraj teraz”. Nagrywanie rozpocznie się wtedy po podwójnym naciśnięciu, bez wcześniejszego otwierania aplikacji. Wybierz „Recly”, aby tylko otwierać aplikację. Przy „Recly Nagraj teraz” ponowne podwójne naciśnięcie podczas nagrywania zatrzymuje je.",
   "Watch recording": "Nagrania z zegarka",
   "What goes in it": "Co do niej trafia",
   "Withdraw permission": "Wycofaj zgodę",
