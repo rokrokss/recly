@@ -85,6 +85,26 @@ class FolderUploadTest {
         assertFalse(h.fs.exists("/Volumes".toPath()))
     }
 
+    /** The shell gave up waiting for one file: the step waits as for a folder it cannot use, and goes on from there. */
+    @Test
+    fun `a file held too long is a wait, and the next look copies only what is missing`() = runBlocking<Unit> {
+        val h = DriveHarness(partCount = 2, partBytes = DriveHarness.SMALL_BYTES, folder = true)
+        h.folderHeld = { it.endsWith(h.partName(2)) }
+
+        val outcome = assertIs<StepOutcome.Waiting>(h.outcome(step))
+
+        assertEquals(CoreMessage.FOLDER_UNAVAILABLE, CoreMessageRef.parse(outcome.reason!!)!!.message)
+        val first = recordingFolder(h) / h.partName(1)
+        val copied = h.fs.metadata(first).lastModifiedAtMillis
+
+        h.clock.advance(5.minutes)
+        h.folderHeld = { false }
+        assertIs<StepOutcome.Done>(h.outcome(step))
+
+        assertTrue(h.fs.exists(recordingFolder(h) / h.partName(2)))
+        assertEquals(copied, h.fs.metadata(first).lastModifiedAtMillis, "the part already there is not copied again")
+    }
+
     @Test
     fun `a device without a local folder waits rather than sending the recording to Drive`() = runBlocking<Unit> {
         val h = DriveHarness(partCount = 1, partBytes = DriveHarness.SMALL_BYTES)

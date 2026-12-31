@@ -39,7 +39,10 @@ import recly.core.testing.FakeUbiquityContainer
 import recly.core.storage.CloudStorage
 import recly.core.storage.FolderFiles
 import recly.core.storage.ICloudFiles
+import recly.core.storage.LocalFolder
 import recly.core.storage.PathFolder
+import recly.core.storage.StorageKind
+import recly.core.storage.StorageUnavailableException
 import recly.core.testing.MapSecureStore
 import recly.core.testing.START
 import recly.core.testing.STEP_RUN_ID
@@ -104,7 +107,10 @@ class DriveHarness(
 
     /** The folder the user picked, read on every call as the shells' settings are; null is none picked. */
     var folderRoot: String? = FOLDER_ROOT
-    val localFolder: PathFolder? = if (folder) PathFolder(fs) { folderRoot } else null
+    val localFolder: LocalFolder? = if (folder) HeldFolder(PathFolder(fs) { folderRoot }) else null
+
+    /** A file in the folder that something else will not give up: the shell stops waiting for its turn. */
+    var folderHeld: (path: String) -> Boolean = { false }
     val secrets = MapSecureStore()
     val logger = FakeLogger()
     val db: RecDatabase = inMemoryDatabase()
@@ -141,6 +147,13 @@ class DriveHarness(
     val saves = mutableListOf<JsonObject>()
 
     private val meta: RecordingMeta
+
+    private inner class HeldFolder(private val folder: LocalFolder) : LocalFolder by folder {
+        override suspend fun importFile(source: String, path: String) {
+            if (folderHeld(path)) throw StorageUnavailableException(StorageKind.FOLDER, "'$path' is held")
+            folder.importFile(source, path)
+        }
+    }
 
     init {
         if (folder) fs.createDirectories(FOLDER_ROOT.toPath())

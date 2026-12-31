@@ -5,6 +5,8 @@ package recly.core.testing
 import okio.ByteString.Companion.toByteString
 import okio.FileSystem
 import okio.Path.Companion.toPath
+import recly.core.storage.StorageKind
+import recly.core.storage.StorageUnavailableException
 import recly.core.storage.UbiquityContainer
 import recly.core.storage.UbiquityFile
 
@@ -37,6 +39,9 @@ class FakeUbiquityContainer(private val device: FileSystem, private val clock: F
     /** False while the listing of iCloud has not caught up: only a file on this device answers. */
     var listingComplete = true
 
+    /** A file something else will not give up: the shell stops waiting for its turn, and nothing was read or written. */
+    var held: (path: String) -> Boolean = { false }
+
     override suspend fun available(): Boolean = available
 
     override suspend fun files(): List<UbiquityFile> {
@@ -62,12 +67,17 @@ class FakeUbiquityContainer(private val device: FileSystem, private val clock: F
     }
 
     override suspend fun importFile(source: String, path: String) {
+        turn(path)
         write(path, device.read(source.toPath()) { readByteArray() })
     }
 
-    override suspend fun writeText(path: String, text: String) = write(path, text.encodeToByteArray())
+    override suspend fun writeText(path: String, text: String) {
+        turn(path)
+        write(path, text.encodeToByteArray())
+    }
 
     override suspend fun readText(path: String, waitSeconds: Int): String? {
+        turn(path)
         val entry = entries[path] ?: return null
         if (!entry.downloaded) {
             downloads += path
@@ -88,8 +98,10 @@ class FakeUbiquityContainer(private val device: FileSystem, private val clock: F
         return true
     }
 
-    override suspend fun md5(path: String): String? =
-        entries[path]?.takeIf { it.downloaded }?.bytes?.toByteString()?.md5()?.hex()
+    override suspend fun md5(path: String): String? {
+        turn(path)
+        return entries[path]?.takeIf { it.downloaded }?.bytes?.toByteString()?.md5()?.hex()
+    }
 
     override suspend fun delete(path: String) {
         entries.keys.removeAll { it == path || it.startsWith("$path/") }
@@ -111,6 +123,10 @@ class FakeUbiquityContainer(private val device: FileSystem, private val clock: F
     }
 
     fun text(path: String): String = entries.getValue(path).bytes.decodeToString()
+
+    private fun turn(path: String) {
+        if (held(path)) throw StorageUnavailableException(StorageKind.ICLOUD, "'$path' is held")
+    }
 
     private fun write(path: String, bytes: ByteArray) {
         makeDirectoriesNow(path.substringBeforeLast('/', ""))

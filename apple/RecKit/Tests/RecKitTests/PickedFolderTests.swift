@@ -99,5 +99,61 @@ final class PickedFolderTests: XCTestCase {
         let name = await relaunched.name()
         XCTAssertEqual(name, "Notes")
     }
+
+    // MARK: - A file something else holds
+
+    /// The wait for the file ends, as the folder's own wait — the core parks this upload and goes on — and nothing is written.
+    func testAHeldFileIsGivenUpOnAndNeverWritten() async throws {
+        let folder = PickedFolder(defaults: defaults, writeLimit: 0.5, readLimit: 60)
+        try folder.pick(picked)
+        let target = try held("part.m4a")
+        let source = base.appendingPathComponent("new.m4a")
+        try Data("after".utf8).write(to: source)
+
+        let error = await failure { try await folder.__importFile(source: source.path, path: "part.m4a") }
+
+        XCTAssertEqual(unavailable(error)?.kind, .folder, "\(String(describing: error))")
+        XCTAssertEqual(try String(contentsOf: target, encoding: .utf8), "before")
+    }
+
+    /// A read has its own, longer limit: the wait can be the file coming down from iCloud.
+    func testAHeldFileIsGivenUpOnWhenRead() async throws {
+        let folder = PickedFolder(defaults: defaults, writeLimit: 60, readLimit: 0.5)
+        try folder.pick(picked)
+        _ = try held("part.m4a")
+        let back = base.appendingPathComponent("back.m4a")
+
+        let exported = await failure { _ = try await folder.__exportFile(path: "part.m4a", destination: back.path) }
+        let hashed = await failure { _ = try await folder.__md5(path: "part.m4a") }
+
+        XCTAssertEqual(unavailable(exported)?.kind, .folder, "\(String(describing: exported))")
+        XCTAssertEqual(unavailable(hashed)?.kind, .folder, "\(String(describing: hashed))")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: back.path))
+    }
+
+    private func held(_ name: String) throws -> URL {
+        let url = picked.appendingPathComponent(name)
+        try Data("before".utf8).write(to: url)
+        let presenter = NeverLetsGo(url)
+        NSFileCoordinator.addFilePresenter(presenter)
+        addTeardownBlock { NSFileCoordinator.removeFilePresenter(presenter) }
+        return url
+    }
+
+    private func unavailable(_ error: Error?) -> StorageUnavailableException? {
+        (error as NSError?)?.userInfo["KotlinException"] as? StorageUnavailableException
+    }
+
+    /// What [call] fails with. A call that never ends fails the test rather than holding it.
+    private func failure(_ call: @escaping () async throws -> Void) async -> Error? {
+        let ended = expectation(description: "the call ends")
+        var failure: Error?
+        Task {
+            do { try await call() } catch { failure = error }
+            ended.fulfill()
+        }
+        await fulfillment(of: [ended], timeout: 20)
+        return failure
+    }
 }
 #endif

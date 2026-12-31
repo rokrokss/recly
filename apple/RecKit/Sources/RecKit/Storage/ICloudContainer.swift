@@ -9,8 +9,9 @@ import ReclyCore
 /// Everything the system asks of an app that writes there is here and nowhere else: every read and
 /// write goes through `NSFileCoordinator`, the listing is a live `NSMetadataQuery` (it also knows the
 /// files whose content is not on this device yet), a file that is only listed is asked for and waited
-/// on, and a file iCloud holds two versions of is settled on the one it made current. What the files
-/// mean is the core's (`ICloudFiles`).
+/// on, and a file iCloud holds two versions of is settled on the one it made current. A file something
+/// else will not give up is not waited for without end (`FileTurn`). What the files mean is the
+/// core's (`ICloudFiles`).
 ///
 /// The `__` names are the raw Kotlin members: SKIE hides them behind the `async` wrappers callers
 /// use, and a Swift implementation of the interface fills in the originals.
@@ -39,6 +40,8 @@ public final class ICloudContainer: NSObject, ReclyCore.UbiquityContainer, @unch
             }
         }
     }
+
+    private static let turn = FileTurn(storage: .icloud)
 
     public let identifier: String
     private let lock = NSLock()
@@ -84,7 +87,7 @@ public final class ICloudContainer: NSObject, ReclyCore.UbiquityContainer, @unch
     public func __makeDirectories(path: String) async throws {
         try await work {
             let url = try self.url(path)
-            try Self.coordinate(writing: url, options: []) { target in
+            try Self.turn.write("makeDirectories", url, options: []) { target in
                 try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
             }
         }
@@ -95,7 +98,7 @@ public final class ICloudContainer: NSObject, ReclyCore.UbiquityContainer, @unch
             let url = try self.url(path)
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             let source = URL(fileURLWithPath: source, isDirectory: false)
-            try Self.coordinate(writing: url, options: .forReplacing) { target in
+            try Self.turn.write("import", url, options: .forReplacing) { target in
                 if FileManager.default.fileExists(atPath: target.path) { try FileManager.default.removeItem(at: target) }
                 try FileManager.default.copyItem(at: source, to: target)
             }
@@ -106,7 +109,7 @@ public final class ICloudContainer: NSObject, ReclyCore.UbiquityContainer, @unch
         try await work {
             let url = try self.url(path)
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try Self.coordinate(writing: url, options: .forReplacing) { target in
+            try Self.turn.write("writeText", url, options: .forReplacing) { target in
                 try Data(text.utf8).write(to: target, options: .atomic)
             }
         }
@@ -118,7 +121,7 @@ public final class ICloudContainer: NSObject, ReclyCore.UbiquityContainer, @unch
             guard try Self.download(url, waitSeconds: Int(waitSeconds)) == true else { return nil }
             Self.settleConflicts(at: url)
             var text: String?
-            try Self.coordinate(reading: url) { source in text = try String(contentsOf: source, encoding: .utf8) }
+            try Self.turn.read("readText", url) { source in text = try String(contentsOf: source, encoding: .utf8) }
             return text
         }
     }
@@ -129,7 +132,9 @@ public final class ICloudContainer: NSObject, ReclyCore.UbiquityContainer, @unch
             guard let arrived = try Self.download(url, waitSeconds: Int(waitSeconds)) else { return KotlinBoolean(bool: false) }
             guard arrived else { throw Failure.notDownloaded(path) }
             let destination = URL(fileURLWithPath: destination, isDirectory: false)
-            try Self.coordinate(reading: url) { source in
+            // The turn can include bringing down a newer version of a file that is already here, so it
+            // is given as long as the download above.
+            try Self.turn.read("export", url, limit: TimeInterval(waitSeconds)) { source in
                 if FileManager.default.fileExists(atPath: destination.path) { try FileManager.default.removeItem(at: destination) }
                 try FileManager.default.copyItem(at: source, to: destination)
             }
@@ -143,7 +148,7 @@ public final class ICloudContainer: NSObject, ReclyCore.UbiquityContainer, @unch
             // Only what is here: hashing a file that is only listed would download it to answer.
             guard FileManager.default.fileExists(atPath: url.path), Self.local(url) else { return nil }
             var digest: String?
-            try Self.coordinate(reading: url) { source in
+            try Self.turn.read("md5", url) { source in
                 let handle = try FileHandle(forReadingFrom: source)
                 defer { try? handle.close() }
                 var md5 = Insecure.MD5()
@@ -158,7 +163,7 @@ public final class ICloudContainer: NSObject, ReclyCore.UbiquityContainer, @unch
         try await work {
             let url = try self.url(path)
             guard Self.exists(url) else { return }
-            try Self.coordinate(writing: url, options: .forDeleting) { target in
+            try Self.turn.write("delete", url, options: .forDeleting) { target in
                 if FileManager.default.fileExists(atPath: target.path) { try FileManager.default.removeItem(at: target) }
             }
         }
@@ -280,32 +285,10 @@ public final class ICloudContainer: NSObject, ReclyCore.UbiquityContainer, @unch
     /// on syncing, and counting against the user's storage.
     private static func settleConflicts(at url: URL) {
         guard let conflicts = NSFileVersion.unresolvedConflictVersionsOfItem(at: url), !conflicts.isEmpty else { return }
-        try? coordinate(writing: url, options: []) { target in
+        try? turn.write("settleConflicts", url, options: []) { target in
             for version in conflicts { version.isResolved = true }
             try NSFileVersion.removeOtherVersionsOfItem(at: target)
         }
-    }
-
-    private static func coordinate(reading url: URL, _ body: (URL) throws -> Void) throws {
-        var coordination: NSError?
-        var failure: Error?
-        NSFileCoordinator(filePresenter: nil).coordinate(readingItemAt: url, options: [], error: &coordination) { target in
-            do { try body(target) } catch { failure = error }
-        }
-        if let error = coordination ?? failure { throw error }
-    }
-
-    private static func coordinate(
-        writing url: URL,
-        options: NSFileCoordinator.WritingOptions,
-        _ body: (URL) throws -> Void
-    ) throws {
-        var coordination: NSError?
-        var failure: Error?
-        NSFileCoordinator(filePresenter: nil).coordinate(writingItemAt: url, options: options, error: &coordination) { target in
-            do { try body(target) } catch { failure = error }
-        }
-        if let error = coordination ?? failure { throw error }
     }
 
     // MARK: - Metadata

@@ -9,6 +9,9 @@ package recly.core.storage
  * query that also lists what is not downloaded yet, conflict versions — and the core owns what the
  * files mean ([ICloudFiles]). Files cross as paths and small text as strings: a `ByteArray` crosses
  * the Swift boundary one element at a time.
+ *
+ * A read or write whose file something else does not give up in time throws
+ * [StorageUnavailableException] and leaves the file as it was.
  */
 interface UbiquityContainer {
     /**

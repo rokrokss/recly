@@ -1064,6 +1064,14 @@ Watch recording reaches an Obsidian vault through its iPhone. Its rules are unde
 - **When it cannot be used**: if the user is not signed in to iCloud, Recly's iCloud Drive is turned off, or the build has no entitlement, upload and result publishing
   are `WAITING`, rechecked every 5 minutes (`ICLOUD_UNAVAILABLE`, list `Waiting for iCloud`, `Retry` available). Why not `NEEDS_AUTH`:
   there is nothing the user can do inside the app, and when iCloud comes back the work continues on its own.
+- **A file something else holds** (2026-12-31): a coordinated read or write waits until every other reader and writer of the file on the device lets it
+  go, and that wait has no end of its own. The queue runs one job at a time (§10 "Concurrency · threading"), so one such wait would hold every recording. The shell
+  gives up on it after 60 seconds (`NSFileCoordinator.cancel`, RecKit `FileTurn`), 120 seconds for a file being brought down to this device,
+  and the step is then the same `WAITING` as above — no attempt is spent, and the parts already copied are not copied again. Only the wait is given
+  up on: a copy that has begun is finished however long it takes, and one given up on never runs, so it cannot land later over a newer file. The log
+  names the call, never the file: `icloud.wait.cancelled`, and `icloud.wait.slow` for a wait of 10 seconds or more that ended well. Not covered: a
+  call that stops inside the read or write itself, or while the system is asked where the container is. When everything in the storage is held, each
+  recording waits its own limit in turn.
 - **Space**: if the system cannot upload because the account is out of space (`NSCocoaErrorDomain` 4354), it is `NEEDS_SPACE`, the same as Drive
   (`ICLOUD_STORAGE_FULL`, list `No space in iCloud`). The banner button is `Retry` — there is no public link that opens the iCloud storage screen
   in settings.
@@ -1095,7 +1103,7 @@ Watch recording reaches an Obsidian vault through its iPhone. Its rules are unde
 - **Agents**: none of Claude · ChatGPT · Gemini has an iCloud connector (checked 2026-10-02). iCloud recordings are read through the Mac's local folder
   (`~/Library/Mobile Documents/iCloud~app~recly/Documents/recly/`) (`skills/recly-notes`).
 - **Verification**: it goes as far as the core JVM tests (`ICloudFilesTest` · `ICloudUploadTest` · `ICloudJobTest` · `ICloudRemoteRecordingsTest` ·
-  `StorageSettingTest`) and RecKit `ICloudStorageTests`. Actual sync between two real devices on the same Apple ID has not been
+  `StorageSettingTest`) and RecKit `ICloudStorageTests` · `ICloudWaitTests` (a held file, in a temporary folder on a Mac). Actual sync between two real devices on the same Apple ID has not been
   checked (§20). In particular, when two devices each create the same month folder (`recly/memo/2026-10`) before syncing, it is unknown whether iCloud merges them into one
   or splits them like `2026-10 2` — the list does not walk paths but looks for the folder property files, so even if they split, the list is correct; the Files app
   just shows two folders.
@@ -1129,6 +1137,10 @@ Watch recording reaches an Obsidian vault through its iPhone. Its rules are unde
 - **When it cannot be used**: no folder picked, the folder gone (a removed drive, a deleted or renamed folder), or the Android grant taken back —
   upload and result publishing are `WAITING`, rechecked every 5 minutes (`FOLDER_UNAVAILABLE`, list `Waiting for the local folder`, in the warning
   color of waiting, not the red of failure). Picking the folder again resumes them at once.
+- **A file something else holds** (2026-12-31): on the iPhone the wait for a file is given up on as it is for iCloud above, with the same `FileTurn`,
+  and the step is the same `WAITING` as for a folder that cannot be used. A write waits 60 seconds and a read 120, because the folder may be in iCloud
+  Drive or another provider and the wait for a read is then also the download. The log events are `folder.wait.cancelled` and `folder.wait.slow`. The
+  Mac, Windows and Android reach the folder without file coordination, so there is no such wait there.
 - **Changing the folder**: later writes go to the new folder under the same relative paths — including the rest of a recording whose upload was cut
   short. Files already copied stay where they are. Because ids keep only the relative path, a folder the user moved and picked again is still found
   for playback and deletion.
@@ -1140,7 +1152,7 @@ Watch recording reaches an Obsidian vault through its iPhone. Its rules are unde
 - **Known limitations**: a full disk is an ordinary retryable failure, not `NEEDS_SPACE`. On Windows, Controlled Folder Access can refuse writes to
   protected folders such as Documents.
 - **Verification**: core JVM tests (`FolderUploadTest` · `FolderStorageTest` · `StorageSettingTest`), RecKit `LocalFolderStorageTests` and, on
-  the iOS simulator, `PickedFolderTests` (pick, copy, read back, a relaunch through the bookmark, a folder gone), Windows
+  the iOS simulator, `PickedFolderTests` (pick, copy, read back, a relaunch through the bookmark, a folder gone, a held file), Windows
   `ShellStorageTest` · `PreferenceSettingsTest`, Android `FolderLabelTest`, and on the `rec36` emulator the real external-storage provider (2026-10-03):
   picking `Documents/…`, a recording landing under its exact names, a rename rewriting `meta.json` in place, a deleted folder making the upload wait
   with `attempts=0`, a new pick releasing it within a second, playback read back from the folder, and both delete options (`SafFolderTest`, opt-in,
@@ -5107,7 +5119,8 @@ All clients use the same log event names: `rec.start`, `rec.part`, `rec.stop`, `
 `chatgpt.rejected`, `chatgpt.revoke.failed`), `summary.*` (`summary.ask.start`, `summary.ask.done`, `summary.ask.failed`,
 `summary.preferences.read.failed`, and `summary.fill.*`, §8 "Titles and speaker names"), `organize.*` (§8 "Organizing" — among them `organize.edited`,
 `organize.again.start`, `organize.again.failed` and `organize.preferences.read.failed`; the storage's `remote.notes.pushed`, `remote.notes.push.failed`,
-`remote.notes.read`, `remote.notes.read.failed`), `memo.saved` and the storage's `remote.memo.*` (§8 "Memo"), and the desktop's
+`remote.notes.read`, `remote.notes.read.failed`), `memo.saved` and the storage's `remote.memo.*` (§8 "Memo"), the iPhone and Mac's
+`icloud.wait.slow` and `icloud.wait.cancelled` and the iPhone's `folder.wait.slow` and `folder.wait.cancelled` (§3 "Storage location"), and the desktop's
 `transcribe.me`, `transcribe.me.skipped` and `transcribe.me.levels.failed` (§8 "Me and others"). **These names are a stable
 contract** (§21). The only way to see what happened on a real device is **"Export logs"** in settings (a file ring buffer),
 and nothing leaves beyond that (ADR-022).

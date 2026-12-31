@@ -11,8 +11,9 @@ import ReclyCore
 /// bookmark (`.minimalBookmark`, Apple's "Providing access to directories"), resolved into a
 /// security-scoped URL whose access is held for as long as the app runs. The folder may belong to
 /// another app or to iCloud, so every read and write goes through `NSFileCoordinator`, as that
-/// article asks — a coordinated read also brings down a file that is only in iCloud. What the files
-/// mean is the core's (`FolderFiles`).
+/// article asks — a coordinated read also brings down a file that is only in iCloud. A file something
+/// else will not give up is not waited for without end (`FileTurn`). What the files mean is the core's
+/// (`FolderFiles`).
 ///
 /// The `__` names are the raw Kotlin members: SKIE hides them behind the `async` wrappers callers
 /// use, and a Swift implementation of the interface fills in the originals (as `ICloudContainer`).
@@ -32,14 +33,24 @@ public final class PickedFolder: NSObject, ReclyCore.LocalFolder, @unchecked Sen
         public var errorDescription: String? { "the local folder cannot be used" }
     }
 
+    private let turn = FileTurn(storage: .folder)
     private let defaults: UserDefaults
+    private let writeLimit: TimeInterval
+    private let readLimit: TimeInterval
     private let lock = NSLock()
     /// The bookmark the open URL came from, the URL, and whether its security scope is held — a
     /// folder in this app's own container has none to hold.
     private var opened: (bookmark: Data, url: URL, accessing: Bool)?
 
-    public init(defaults: UserDefaults = .standard) {
+    /// A read is given longer than a write: its turn can include bringing the file down to this device.
+    public convenience init(defaults: UserDefaults = .standard) {
+        self.init(defaults: defaults, writeLimit: FileTurn.limit, readLimit: 120)
+    }
+
+    init(defaults: UserDefaults, writeLimit: TimeInterval, readLimit: TimeInterval) {
         self.defaults = defaults
+        self.writeLimit = writeLimit
+        self.readLimit = readLimit
         super.init()
     }
 
@@ -115,7 +126,7 @@ public final class PickedFolder: NSObject, ReclyCore.LocalFolder, @unchecked Sen
     public func __makeDirectories(path: String) async throws {
         try await work {
             let url = try self.url(path)
-            try Self.coordinate(writing: url, options: []) { target in
+            try self.turn.write("makeDirectories", url, options: [], limit: self.writeLimit) { target in
                 try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
             }
         }
@@ -125,11 +136,11 @@ public final class PickedFolder: NSObject, ReclyCore.LocalFolder, @unchecked Sen
         try await work {
             let url = try self.url(path)
             let parent = url.deletingLastPathComponent()
-            try Self.coordinate(writing: parent, options: []) { target in
+            try self.turn.write("makeDirectories", parent, options: [], limit: self.writeLimit) { target in
                 try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
             }
             let source = URL(fileURLWithPath: source, isDirectory: false)
-            try Self.coordinate(writing: url, options: .forReplacing) { target in
+            try self.turn.write("import", url, options: .forReplacing, limit: self.writeLimit) { target in
                 if FileManager.default.fileExists(atPath: target.path) { try FileManager.default.removeItem(at: target) }
                 try FileManager.default.copyItem(at: source, to: target)
             }
@@ -141,7 +152,7 @@ public final class PickedFolder: NSObject, ReclyCore.LocalFolder, @unchecked Sen
             let url = try self.url(path)
             guard FileManager.default.fileExists(atPath: url.path) else { return KotlinBoolean(bool: false) }
             let destination = URL(fileURLWithPath: destination, isDirectory: false)
-            try Self.coordinate(reading: url) { source in
+            try self.turn.read("export", url, limit: self.readLimit) { source in
                 if FileManager.default.fileExists(atPath: destination.path) { try FileManager.default.removeItem(at: destination) }
                 try FileManager.default.copyItem(at: source, to: destination)
             }
@@ -154,7 +165,7 @@ public final class PickedFolder: NSObject, ReclyCore.LocalFolder, @unchecked Sen
             let url = try self.url(path)
             guard FileManager.default.fileExists(atPath: url.path) else { return nil }
             var digest: String?
-            try Self.coordinate(reading: url) { source in
+            try self.turn.read("md5", url, limit: self.readLimit) { source in
                 let handle = try FileHandle(forReadingFrom: source)
                 defer { try? handle.close() }
                 var md5 = Insecure.MD5()
@@ -169,7 +180,7 @@ public final class PickedFolder: NSObject, ReclyCore.LocalFolder, @unchecked Sen
         try await work {
             let url = try self.url(path)
             guard FileManager.default.fileExists(atPath: url.path) else { return }
-            try Self.coordinate(writing: url, options: .forDeleting) { target in
+            try self.turn.write("delete", url, options: .forDeleting, limit: self.writeLimit) { target in
                 if FileManager.default.fileExists(atPath: target.path) { try FileManager.default.removeItem(at: target) }
             }
         }
@@ -220,28 +231,6 @@ public final class PickedFolder: NSObject, ReclyCore.LocalFolder, @unchecked Sen
                 do { continuation.resume(returning: try body()) } catch { continuation.resume(throwing: error) }
             }
         }
-    }
-
-    private static func coordinate(reading url: URL, _ body: (URL) throws -> Void) throws {
-        var coordination: NSError?
-        var failure: Error?
-        NSFileCoordinator(filePresenter: nil).coordinate(readingItemAt: url, options: [], error: &coordination) { target in
-            do { try body(target) } catch { failure = error }
-        }
-        if let error = coordination ?? failure { throw error }
-    }
-
-    private static func coordinate(
-        writing url: URL,
-        options: NSFileCoordinator.WritingOptions,
-        _ body: (URL) throws -> Void
-    ) throws {
-        var coordination: NSError?
-        var failure: Error?
-        NSFileCoordinator(filePresenter: nil).coordinate(writingItemAt: url, options: options, error: &coordination) { target in
-            do { try body(target) } catch { failure = error }
-        }
-        if let error = coordination ?? failure { throw error }
     }
 }
 #endif

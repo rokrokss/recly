@@ -110,7 +110,8 @@ interface CloudFiles {
 
 /**
  * The storage cannot be reached from this device right now: no iCloud account, iCloud Drive turned
- * off for the app, or a build without the iCloud entitlement. Waiting is what fixes it, not a
- * retry — the runners turn it into a wait that spends no attempt.
+ * off for the app, a build without the iCloud entitlement, or a file there that something else will
+ * not give up. Waiting is what fixes it, not a retry — the runners turn it into a wait that spends
+ * no attempt.
  */
 class StorageUnavailableException(val kind: StorageKind, message: String) : Exception(message)

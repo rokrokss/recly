@@ -15,6 +15,9 @@ import recly.core.recording.PartHasher
  * on Android — and the core owns what goes in it
  * ([FolderFiles]). Ids keep only the path under the folder, so a folder the user moved and picked
  * again is still found, and picking another one sends every later write there.
+ *
+ * On the iPhone, a read or write whose file something else does not give up in time throws
+ * [StorageUnavailableException] and leaves the file as it was.
  */
 interface LocalFolder {
     /** Whether a folder is picked and can be used now. Never throws. */
